@@ -400,7 +400,10 @@ type Dokument implements Task {
   folgeschritte: StepInfo!
   dokument: String
   url: String
+  fileNumber: Int
 }
+
+union DokumentProblemGroup = Dokument | ProblemGroup
 
 type Eigentum {
   status: EigentumStatus!
@@ -610,6 +613,7 @@ type Grundwasser {
   relativeLage: Code
   flurabstand: Float
   nutzung: Code
+  schutzbereich: Code
   distanz: Int
   erfassungMutation: ErfassungMutation!
 }
@@ -620,6 +624,7 @@ input GrundwasserInput {
   flurabstand: Float
   nutzung: CodeInputType
   distanz: Int
+  schutzbereich: CodeInputType
 }
 
 input HistorizeVflzInput {
@@ -802,7 +807,7 @@ type Mutation {
   updateVflzVollzug(data: UpdateVflzVollzugInput!): VflzProblemGroup!
   updateAufgabe(data: UpdateAufgabeInput!, updateParentTasks: Boolean! = false): AufgabeWorkflowProblemGroup!
   updateProzess(data: UpdateProzessInput!, updateChildTasks: Boolean! = false): ProzessWorkflowProblemGroup!
-  updateDokument(data: UpdateDokumentInput!): Dokument!
+  updateDokument(data: UpdateDokumentInput!): DokumentProblemGroup!
   updateNotiz(data: UpdateNotizInput!): Notiz!
   updateFormular(data: UpdateFormularInput!): FormularProblemGroup!
   startStandortProzess(data: StartStandortProzessInput!): StartStandortProzessResult!
@@ -1113,6 +1118,7 @@ type Query {
   kbsInfos: [KbsInfo!]!
   validateVflzData(vflzId: ID!): ValidatedVflzDataProblemGroup!
   validateCreateVflz(data: ValidateCreateVflzInput!): ValidatedCreateVflzDataProblemGroup!
+  validateFileNumber(data: ValidateFileNumberInput!): ValidatedFileNumberData!
   validateCreateTeilstandort(data: ValidateCreateTeilstandortInput!): ValidatedCreateVflzDataProblemGroup!
   geoUnion(geoA: GeoJSONMultiPolygon!, geoB: GeoJSONMultiPolygon!): GeoJSONMultiPolygon!
   geoIntersection(geoA: GeoJSONMultiPolygon!, geoB: GeoJSONMultiPolygon!): GeoJSONMultiPolygon!
@@ -1347,6 +1353,7 @@ enum SearchField {
   DURCHLAESSIGKEIT
   UMWELT_BEMERKUNGEN
   RELATIVE_LAGE_GRUNDWASSER
+  SCHUTZBEREICH_GRUNDWASSER
   FLURABSTAND
   NUTZUNG_GW_ABSTROMBEREICH
   DISTANZ_NUTZUNG_GW_ABSTROMBEREICH
@@ -1810,6 +1817,7 @@ input UpdateDokumentInput {
   kategorie: CodeInputType
   oeffentlich: Boolean!
   url: String = null
+  fileNumber: Int = null
 }
 
 input UpdateFormularInput {
@@ -2010,6 +2018,10 @@ input ValidateCreateVflzInput {
   ktu: CodeInputType
 }
 
+input ValidateFileNumberInput {
+  taskId: ID!
+}
+
 input ValidatePoolFolgeschrittInput {
   poolId: ID!
   optionId: ID = null
@@ -2022,6 +2034,10 @@ type ValidatedCreateVflzData {
 }
 
 union ValidatedCreateVflzDataProblemGroup = ValidatedCreateVflzData | ProblemGroup
+
+type ValidatedFileNumberData {
+  fileNumber: Int
+}
 
 type ValidatedParzelle {
   gemeinde: Gemeinde

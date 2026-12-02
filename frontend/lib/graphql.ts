@@ -453,6 +453,7 @@ export type Dokument = Task & {
   events: Array<Event>;
   faelligkeitsDatum?: Maybe<Scalars["Date"]["output"]>;
   faelligkeitsStatus: FaelligkeitStatus;
+  fileNumber?: Maybe<Scalars["Int"]["output"]>;
   folgeschritte: StepInfo;
   kategorie?: Maybe<Scalars["Code"]["output"]>;
   notiz?: Maybe<Scalars["String"]["output"]>;
@@ -470,6 +471,8 @@ export type Dokument = Task & {
   url?: Maybe<Scalars["String"]["output"]>;
   vflz: Vflz;
 };
+
+export type DokumentProblemGroup = Dokument | ProblemGroup;
 
 export type Eigentum = {
   beziehungsart?: Maybe<Scalars["Code"]["output"]>;
@@ -674,6 +677,7 @@ export type Grundwasser = {
   gwasId: Scalars["ID"]["output"];
   nutzung?: Maybe<Scalars["Code"]["output"]>;
   relativeLage?: Maybe<Scalars["Code"]["output"]>;
+  schutzbereich?: Maybe<Scalars["Code"]["output"]>;
 };
 
 export type GrundwasserInput = {
@@ -682,6 +686,7 @@ export type GrundwasserInput = {
   gwasId?: InputMaybe<Scalars["ID"]["input"]>;
   nutzung?: InputMaybe<Scalars["CodeInputType"]["input"]>;
   relativeLage?: InputMaybe<Scalars["CodeInputType"]["input"]>;
+  schutzbereich?: InputMaybe<Scalars["CodeInputType"]["input"]>;
 };
 
 export type HistorizeVflzInput = {
@@ -868,7 +873,7 @@ export type Mutation = {
   updateCodeListEntry: CodeListEntryProblemGroup;
   updateCurrentUser: UserProblemGroup;
   updateCurrentUserPassword?: Maybe<ProblemGroup>;
-  updateDokument: Dokument;
+  updateDokument: DokumentProblemGroup;
   updateFormular: FormularProblemGroup;
   updateInstanceSetting: InstanceSettingProblemGroup;
   updateNotiz: Notiz;
@@ -1392,6 +1397,7 @@ export type Query = {
   users: Array<User>;
   validateCreateTeilstandort: ValidatedCreateVflzDataProblemGroup;
   validateCreateVflz: ValidatedCreateVflzDataProblemGroup;
+  validateFileNumber: ValidatedFileNumberData;
   validatePoolFolgeschritt: ValidatedPoolFolgeschrittData;
   validateSearchQuery?: Maybe<Problem>;
   validateVflzData: ValidatedVflzDataProblemGroup;
@@ -1506,6 +1512,10 @@ export type QueryValidateCreateTeilstandortArgs = {
 
 export type QueryValidateCreateVflzArgs = {
   data: ValidateCreateVflzInput;
+};
+
+export type QueryValidateFileNumberArgs = {
+  data: ValidateFileNumberInput;
 };
 
 export type QueryValidatePoolFolgeschrittArgs = {
@@ -1819,6 +1829,7 @@ export const SearchField = {
   Scheibenzahl: "SCHEIBENZAHL",
   SchiessanlageTyp: "SCHIESSANLAGE_TYP",
   Schussanzahl: "SCHUSSANZAHL",
+  SchutzbereichGrundwasser: "SCHUTZBEREICH_GRUNDWASSER",
   Schutzzone: "SCHUTZZONE",
   SpezifischerStoff: "SPEZIFISCHER_STOFF",
   Sprache: "SPRACHE",
@@ -2225,6 +2236,7 @@ export type UpdateCurrentUserPasswordInput = {
 
 export type UpdateDokumentInput = {
   dokument?: InputMaybe<Scalars["String"]["input"]>;
+  fileNumber?: InputMaybe<Scalars["Int"]["input"]>;
   kategorie?: InputMaybe<Scalars["CodeInputType"]["input"]>;
   notiz?: InputMaybe<Scalars["String"]["input"]>;
   oeffentlich: Scalars["Boolean"]["input"];
@@ -2434,6 +2446,10 @@ export type ValidateCreateVflzInput = {
   vftyp?: InputMaybe<Scalars["CodeInputType"]["input"]>;
 };
 
+export type ValidateFileNumberInput = {
+  taskId: Scalars["ID"]["input"];
+};
+
 export type ValidatePoolFolgeschrittInput = {
   optionId?: InputMaybe<Scalars["ID"]["input"]>;
   poolId: Scalars["ID"]["input"];
@@ -2447,6 +2463,10 @@ export type ValidatedCreateVflzData = {
 
 export type ValidatedCreateVflzDataProblemGroup =
   ProblemGroup | ValidatedCreateVflzData;
+
+export type ValidatedFileNumberData = {
+  fileNumber?: Maybe<Scalars["Int"]["output"]>;
+};
 
 export type ValidatedParzelle = {
   egrid?: Maybe<Scalars["String"]["output"]>;
@@ -3906,6 +3926,7 @@ export type TaskQuery = {
         type: TaskType;
         dokument?: string | null;
         url?: string | null;
+        fileNumber?: number | null;
         deletable: boolean;
         faelligkeitsDatum?: string | null;
         faelligkeitsStatus: FaelligkeitStatus;
@@ -4326,17 +4347,34 @@ export type UpdateDokumentMutationVariables = Exact<{
 }>;
 
 export type UpdateDokumentMutation = {
-  task: {
-    __typename: "Dokument";
-    events: Array<
-      | { __typename: "AusKbsGeloescht"; vflzId: string }
-      | { __typename: "BearbeitungsstandGesetzt"; vflzId: string }
-      | { __typename: "InKbsEingetragen"; vflzId: string }
-      | { __typename: "ProzessGestartet" }
-      | { __typename: "StandortHistorisiert"; newVflzId: string }
-      | { __typename: "UntersuchungsStandGesetzt"; vflzId: string }
-    >;
-  };
+  task:
+    | {
+        __typename: "Dokument";
+        events: Array<
+          | { __typename: "AusKbsGeloescht"; vflzId: string }
+          | { __typename: "BearbeitungsstandGesetzt"; vflzId: string }
+          | { __typename: "InKbsEingetragen"; vflzId: string }
+          | { __typename: "ProzessGestartet" }
+          | { __typename: "StandortHistorisiert"; newVflzId: string }
+          | { __typename: "UntersuchungsStandGesetzt"; vflzId: string }
+        >;
+      }
+    | {
+        __typename: "ProblemGroup";
+        problems: Array<{
+          field: string;
+          problemCode: ProblemCodeEnum;
+          message: string;
+        }>;
+      };
+};
+
+export type ValidateFileNumberQueryVariables = Exact<{
+  data: ValidateFileNumberInput;
+}>;
+
+export type ValidateFileNumberQuery = {
+  validateFileNumber: { fileNumber?: number | null };
 };
 
 export type DeleteTaskMutationVariables = Exact<{
@@ -4437,6 +4475,7 @@ type TaskForm_Aufgabe_Fragment = {
 type TaskForm_Dokument_Fragment = {
   dokument?: string | null;
   url?: string | null;
+  fileNumber?: number | null;
   deletable: boolean;
   faelligkeitsDatum?: string | null;
   faelligkeitsStatus: FaelligkeitStatus;
@@ -6524,6 +6563,7 @@ export type VflzGrundwasserFragment = {
     flurabstand?: number | null;
     nutzung?: string | null;
     distanz?: number | null;
+    schutzbereich?: string | null;
     erfassungMutation: {
       erfassungsDatum?: string | null;
       erfasser?: string | null;
@@ -7058,6 +7098,7 @@ export type VflzDataFormFragment = {
     flurabstand?: number | null;
     nutzung?: string | null;
     distanz?: number | null;
+    schutzbereich?: string | null;
     erfassungMutation: {
       erfassungsDatum?: string | null;
       erfasser?: string | null;
@@ -7648,6 +7689,7 @@ export type VflzDataQuery = {
       flurabstand?: number | null;
       nutzung?: string | null;
       distanz?: number | null;
+      schutzbereich?: string | null;
       erfassungMutation: {
         erfassungsDatum?: string | null;
         erfasser?: string | null;
@@ -8226,6 +8268,7 @@ export type UpdateVflzDataMutation = {
           flurabstand?: number | null;
           nutzung?: string | null;
           distanz?: number | null;
+          schutzbereich?: string | null;
           erfassungMutation: {
             erfassungsDatum?: string | null;
             erfasser?: string | null;

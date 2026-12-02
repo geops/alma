@@ -1,16 +1,18 @@
 # TODO can we re-use the prod image as base image here?
-FROM python:3.11-slim-bookworm
+FROM python:3.11-slim-trixie
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /uvx /bin/
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends gdal-bin zip libgdal-dev build-essential libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 graphviz \
-    poppler-utils libfile-mimeinfo-perl libimage-exiftool-perl ghostscript libsecret-1-0 zlib1g-dev libjpeg-dev imagemagick libmagic1 webp libreoffice git openssh-client
+    poppler-utils libfile-mimeinfo-perl libimage-exiftool-perl ghostscript libsecret-1-0 zlib1g-dev libjpeg-dev imagemagick libmagic1t64 webp libreoffice git openssh-client
 
 RUN useradd --home-dir /app --create-home --shell /bin/sh app \
     && mkdir -p /app/src \
     && chown -R app:app /app \
     && mkdir -p /output
+
+RUN chmod o+x /app
 
 ENV HOME=/app
 USER app

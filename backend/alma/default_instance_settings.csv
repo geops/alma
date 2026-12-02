@@ -23,6 +23,7 @@ ui.fields.Betrieb.relevant.hidden,false,ADMIN,{"""type""": """boolean"""}
 ui.fields.Betrieb.zentroid.coordinates.0.hidden,false,ADMIN,{"""type""": """boolean"""}
 ui.fields.Betrieb.zentroid.coordinates.1.hidden,false,ADMIN,{"""type""": """boolean"""}
 ui.fields.KompartimentStoffgruppe.teilvol.hidden,false,ADMIN,{"""type""": """boolean"""}
+ui.fields.Grundwasser.schutzbereich.hidden,true,ADMIN,{"""type""": """boolean"""}
 ui.fields.KompartimentStoffklasse.teilvol.hidden,false,ADMIN,{"""type""": """boolean"""}
 ui.fields.KompartimentStoffklasse.genauigkeitBis.hidden,false,ADMIN,{"""type""": """boolean"""}
 ui.fields.KompartimentStoffklasse.genauigkeitVon.hidden,false,ADMIN,{"""type""": """boolean"""}
@@ -76,6 +77,7 @@ ui.fields.Vflz.flugplatz.hidden,true,ADMIN,{"""type""": """boolean"""}
 ui.fields.Vflz.flurname.hidden,false,ADMIN,{"""type""": """boolean"""}
 ui.fields.Vflz.ktu.hidden,true,ADMIN,{"""type""": """boolean"""}
 ui.fields.Vflz.lang.hidden,false,ADMIN,{"""type""": """boolean"""}
+ui.fields.Task.fileNumber.hidden,false,ADMIN,{"""type""": """boolean"""}
 ui.map.import.urls,"["""https://geodienste.ch/db/planerischer_gewaesserschutz_v1_2_0/deu?SERVICE=WMS&REQUEST=GetCapabilities""", """https://wfs.geodienste.ch/av_0/deu?service=WFS&request=GetCapabilities"""]",GENERAL,"{"""type""": """array""", """items""": {"""type""": """string"""}}"
 ui.map.maxExtent,"[2485000,1064000,2835000,1300000]",ADMIN,"{"""type""": """array""", """items""": {"""type""": """integer"""}}"
 ui.map.baseLayers,"[{"""key""": """aerial""", """url""": """https://wms.geo.admin.ch""", """layer""": """ch.swisstopo.swissimage"""}, {"""key""": """map-color""", """url""": """https://wms.geo.admin.ch""", """layer""": """ch.swisstopo.pixelkarte-farbe"""}, {"""key""": """map-gray""", """url""": """https://wms.geo.admin.ch""", """layer""": """ch.swisstopo.pixelkarte-grau"""}]",ADMIN,"{"""type""": """array""", """items""": {"""type""": """object""", """properties""": {"""key""": {"""type""": """string"""},"""url""": {"""type""": """string"""},"""layer""": {"""type""": """string"""}}}}"

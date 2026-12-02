@@ -83,6 +83,7 @@ type MappingField =
   | "relativeLage"
   | "sanierungsziel"
   | "schaeden"
+  | "schutzbereich"
   | "stoff"
   | "stoffGruppe"
   | "stoffgruppe"

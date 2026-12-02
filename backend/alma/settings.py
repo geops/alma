@@ -302,6 +302,7 @@ class Settings(BaseSettings):
     teilstandort_combined_id_factory: TeilstandortCombinedIdFactoryName = (
         TeilstandortCombinedIdFactoryName.DOT_NUMBER
     )
+    file_number_validation: bool = False
     height_api: HttpUrl | None = HttpUrl(
         "https://api3.geo.admin.ch/rest/services/height"
     )

@@ -1455,11 +1455,16 @@ const emptyGrundwasser = {
   gwasId: null,
   nutzung: null,
   relativeLage: null,
+  schutzbereich: null,
 };
 
 function VflzGrundwasser() {
   const { getValues } = useFormContext<VflzDataFormFragment>();
   const { t } = useI18n();
+  const [schutzbereichHidden] = useSetting(
+    "ui.fields.Grundwasser.schutzbereich.hidden",
+    true,
+  );
   return (
     <Fieldset
       id="grundwasser"
@@ -1492,6 +1497,9 @@ function VflzGrundwasser() {
                 suffix="m"
                 type="integer"
               />
+              {!schutzbereichHidden && (
+                <CodeListbox name={`grundwasser.${i1}.schutzbereich`} />
+              )}
             </div>
           );
         }}
@@ -1508,6 +1516,7 @@ VflzGrundwasser.fragment = gql`
       flurabstand
       nutzung
       distanz
+      schutzbereich
       erfassungMutation {
         ...MutationInfo
       }

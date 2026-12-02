@@ -3,9 +3,10 @@ from pathlib import Path
 import pytest
 from freezegun import freeze_time
 from geoalchemy2 import Geometry
+from openpyxl import load_workbook
 from sqlalchemy import BigInteger, String
 from sqlalchemy.orm import Session
-from utils import make_code, make_translation, make_vflz
+from utils import make_code, make_grundwasser, make_translation, make_vflz
 
 from alma.constants import Language
 from alma.models import codes
@@ -14,10 +15,12 @@ from alma.models.search import Search
 from alma.search.core import SearchField
 from alma.search.export import (
     Command,
+    ExcelExport,
     ExportFormat,
     GeoPackageExport,
     SearchExport,
     ShapefileExport,
+    export_search_to_file,
     get_export_for_saved_search,
     get_result_page_iter,
     make_temp_table,
@@ -113,6 +116,44 @@ def test_get_result_page_iter(session: Session):
             },
         ],
     ]
+
+
+@pytest.mark.parametrize(
+    ("lang", "column", "label"),
+    [
+        (Language.DE, "Grundwasser-Schutzbereich-Schutzzone", "Schutzzone S1"),
+        (
+            Language.FR,
+            "Eaux-souterraines-Secteur-Zone-de-protection-des-eaux",
+            "Zone S1",
+        ),
+    ],
+)
+def test_export_groundwater_protection(session: Session, tmp_path, lang, column, label):
+    vflz = make_vflz(session, "Groundwater site")
+    grundwasser = make_grundwasser(session, vflz)
+    code = make_code(session, codes.SchutzbereichGrundwasser, "S1")
+    grundwasser.schutzbereich = code
+    make_translation(session, lang, str(code), label)
+    session.expire_all()
+
+    export = ExcelExport(
+        paged_results=get_result_page_iter(
+            session,
+            [vflz.vflz_id],
+            fields=[SearchField.SCHUTZBEREICH_GRUNDWASSER],
+            lang=lang,
+            translate_codes=True,
+            include_geoms=True,
+        ),
+        output_directory=tmp_path / "groundwater",
+        output_file_path=str(tmp_path / "groundwater" / "export.xlsx"),
+        column_names=[column],
+    )
+    workbook = load_workbook(export_search_to_file(session, export), read_only=True)
+    assert workbook.active
+    assert list(workbook.active.values) == [(column,), (label,)]
+    workbook.close()
 
 
 @freeze_time("2020-12-31 02:32:02")

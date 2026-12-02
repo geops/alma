@@ -351,7 +351,7 @@ def upload_ftp(xtf_files):
         f = io.BytesIO()
         f.write(contents)
         f.seek(0)
-        session.storbinary("STOR KBS_Aargau.xtf", f)
+        session.storbinary("STOR KBS_alma_Aargau.xtf", f)
     session.quit()
 
 

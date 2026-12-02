@@ -38,6 +38,7 @@ import type React from "react";
 import type { UseFormGetValues, UseFormSetValue } from "react-hook-form";
 
 import type {
+  FormProblemsFragment,
   ProblemTasksFragment,
   TaskEventsFragment,
   TaskFormFragment,
@@ -378,6 +379,13 @@ function TaskTriggers({ items }: { items?: TaskFormFragment["triggers"] }) {
   ) : null;
 }
 
+// the GraphQL type Int does not accept strings like "126"
+function toInteger(value: null | number | string | undefined) {
+  return value === null || value === undefined || value === ""
+    ? null
+    : Number(value);
+}
+
 function toInput(
   t: tFunction,
   values: TaskFormFragment,
@@ -437,6 +445,8 @@ function toInput(
       "eingaben" in values && typeof values.eingaben === "object"
         ? values.eingaben
         : undefined,
+    fileNumber:
+      "fileNumber" in values ? toInteger(values.fileNumber) : undefined,
     notiz: values.notiz,
     sachbearbeitung: values.sachbearbeitung.map((b) => {
       return {
@@ -573,6 +583,9 @@ function TaskForm<T extends Mutation>({
             updateTasks: updateTasksRef.current,
           });
           updateTasksRef.current = false;
+          if (result.task.__typename === "ProblemGroup") {
+            return result.task as FormProblemsFragment;
+          }
           if (result.task.__typename === "WorkflowProblemGroup") {
             setProblemTasks(result.task);
             if ((result.task.openEventsProblemTasks?.length ?? 0) > 0) {
@@ -796,6 +809,7 @@ TaskForm.fragment = gql`
     ... on Dokument {
       dokument
       url
+      fileNumber
     }
     ... on Notiz {
       url

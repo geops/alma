@@ -20,6 +20,7 @@ Field.errorContent.EXISTS.bezeichnung.it;"Italienisch existiert bereits";"Le ter
 Field.errorContent.EXISTS.code;"Code existiert bereits";"Le code existe déjà";"Il codice esiste già"
 Field.errorContent.EXISTS.email;"E-Mail existiert bereits";"L'émail existe déjà";"L'e-mail esiste già"
 Field.errorContent.EXISTS.name;"Name existiert bereits";"Le nom existe déjà";"Il nome esiste già"
+Field.errorContent.VALIDATION.fileNumber;"Die Aktennummer muss grösser als die höchste vergebene Nummer sein. Nächste mögliche Nummer: {{number}}";"Le numéro de dossier doit être supérieur au numéro le plus élevé attribué. Prochain numéro possible : {{number}}";"Il numero di pratica deve essere maggiore del numero più alto assegnato. Prossimo numero possibile: {{number}}"
 Field.errorContent.VALIDATION.general;"Die Eingabe konnte nicht validiert werden.";"La saisie n'a pas pu être validée.";"L'inserimento non è stato convalidato."
 Field.errorContent.VALIDATION.publizieren;"Ungültiger Wert.";"Valeur non valide.";"Valore non valido"
 Field.errorContent.VALIDATION.rechtskraft;"Eintrag gefordert und Standort muss belastet sein.";"Entrée requise et le site doit être chargé.";"L'iscrizione è obbligatoria e la posizione deve essere gravata."
@@ -36,6 +37,7 @@ Field.errorTitle.EXISTS.code;"Code ungültig";"Code non valide";"Codice non vali
 Field.errorTitle.EXISTS.combinedId;"Standort-Nummer existiert bereits";"Le numéro du site existe déjà";"Il numero del sito esiste già"
 Field.errorTitle.EXISTS.email;"E-Mail ungültig";"Émail non valide";"E-mail non valida"
 Field.errorTitle.EXISTS.name;"Name ungültig";"Nom non valide";"Nome non valido"
+Field.errorTitle.VALIDATION.fileNumber;"Aktennummer nicht erlaubt";"Numéro de dossier non autorisé";"Numero di pratica non consentito"
 Field.errorTitle.VALIDATION.general;"Eingabe ungültig";"Entrée non valide";"Inserimento non valido"
 Field.errorTitle.VALIDATION.publizieren;"Publizieren/Löschen ungültig";"Publier/Supprimer non valide";"Pubblicare/cancellare non validi"
 Field.errorTitle.VALIDATION.rechtskraft;"Ersteintrag ungültig";"Première inscription non valide";"Prima registrazione non valida"
@@ -46,6 +48,8 @@ Field.errorTitle.endDatum;"Enddatum ungültig";"Date de fin non valide";"Data di
 Field.errorTitle.required;"Pflichtfeld";"Champ obligatoire";"Campo obbligatorio"
 Field.errorTitle.startEnde;"Zeitraum ungültig";"Période non valide";"Periodo non valido"
 Field.errorTitle.zeitraum;"Zeitraum ungültig";"Période non valide";"Periodo non valido"
+Field.fileNumber.validatedDataSuccessDescription;"Erfasste Daten und Aktennummervorschlag sind identisch.";"Les données saisies et la proposition de numéro de dossier sont identiques.";"I dati inseriti e il suggerimento del numero di pratica sono identici."
+Field.fileNumber.validatedDataTitle;"Abweichende Aktennummer";"Numéro de dossier divergent";"Numero di pratica divergente"
 Field.requiredEnd;"“ muss ausgefüllt werden.";"“ doit être rempli.";"“ deve essere compilato."
 Field.requiredStart;"Das Feld „";"Le champ „";"Il campo „"
 Field.validatedDataDescription.one;"Übernehmen Sie den Wert";"Adoptez la valeur";"Adotta il valore"
@@ -298,6 +302,7 @@ fields.Grundwasser.distanz;"Distanz zur GW-Nutzung im Abstrombereich";"Distance 
 fields.Grundwasser.flurabstand;"Flurabstand";"Distance au sol";"Distanza dal suolo"
 fields.Grundwasser.nutzung;"Nutzung Grundwasser im Abstrombereich";"Utilisation des eaux souterraines en aval";"Utilizzo delle acque sotterranee a valle"
 fields.Grundwasser.relativeLage;"Relative Lage zum Grundwasser";"Position relative aux eaux souterraines";"Posizione relativa alle acque sotterranee"
+fields.Grundwasser.schutzbereich;"Schutzbereich/Schutzzone";"Secteur/Zone de protection des eaux";"Settore/Zona di protezione delle acque"
 fields.InstanceSetting.value;"Wert";"Valeur";"Valore"
 fields.KinderspielplatzGruenflaeche.altersstufenKinder;"Altersstufe Kinder";"Groupe d'âge des enfants";"Fascia d'età dei bambini"
 fields.KinderspielplatzGruenflaeche.belastungUeberSanierungswert;"Belastungen über dem Sanierungswert";"Charges supérieures à la valeur de réhabilitation";"Carichi superiori al valore di bonifica"
@@ -442,6 +447,7 @@ fields.Task.error.invalidEndDate;"Enddatum ungültig";"Date de fin non valide";"
 fields.Task.error.invalidStartDate;"Startdatum ungültig";"Date de début non valide";"Data di inizio non valida"
 fields.Task.faelligkeit;"Fälligkeit";"Échéance";"Scadenza"
 fields.Task.faelligkeitsDatum;"Fälligkeit";"Échéance";"Scadenza"
+fields.Task.fileNumber;"Aktennummer";"Numéro de dossier";"Numero di pratica"
 fields.Task.kategorie;"Kategorie";"Catégorie";"Categoria"
 fields.Task.notiz;"Kommentar";"Commentaire";"Commento"
 fields.Task.oeffentlich;"Öffentlich";"Public";"Pubblico"
@@ -680,9 +686,9 @@ report.kataster_auszug_so.header.department.2;"Abteilung Boden,Altlasten";"Abtei
 report.kataster_auszug_so.header.department.3;"Werkhofstrasse 5";"Werkhofstrasse 5";"Werkhofstrasse 5"
 report.kataster_auszug_so.header.department.4;"4509 Solothurn";"4509 Solothurn";"4509 Solothurn"
 report.kataster_auszug_ag.header.department.1;"Kanton Aargau";"Kanton Aargau";"Kanton Aargau"
-report.kataster_auszug_ag.header.department.2;" - Departement Bau, Verkehr und Umwelt, Abteilung für";" - Departement Bau, Verkehr und Umwelt, Abteilung für";" - Departement Bau, Verkehr und Umwelt, Abteilung für"
-report.kataster_auszug_ag.header.department.3;"Umwelt, Entfelderstrasse 22 (Buchenhof), 5001 Aarau";"Umwelt, Entfelderstrasse 22 (Buchenhof), 5001 Aarau";"Umwelt, Entfelderstrasse 22 (Buchenhof), 5001 Aarau"
-report.kataster_auszug_ag.header.department.4;"Tel.: 062 835 33 60, Fax: 062 835 33 69, E-Mail: umwelt.aargau@ag.ch";"Tel.: 062 835 33 60, Fax: 062 835 33 69, E-Mail: umwelt.aargau@ag.ch";"Tel.: 062 835 33 60, Fax: 062 835 33 69, E-Mail: umwelt.aargau@ag.ch"
+report.kataster_auszug_ag.header.department.2;" - Departement Bau, Verkehr und Umwelt, Abteilung für Umwelt,";" - Departement Bau, Verkehr und Umwelt, Abteilung für Umwelt,";" - Departement Bau, Verkehr und Umwelt, Abteilung für Umwelt,"
+report.kataster_auszug_ag.header.department.3;"Entfelderstrasse 22 (Buchenhof), 5001 Aarau";"Entfelderstrasse 22 (Buchenhof), 5001 Aarau";"Entfelderstrasse 22 (Buchenhof), 5001 Aarau"
+report.kataster_auszug_ag.header.department.4;"Tel.: 062 835 33 60, E-Mail: altlasten@ag.ch";"Tel.: 062 835 33 60, E-Mail: altlasten@ag.ch";"Tel.: 062 835 33 60, E-Mail: altlasten@ag.ch"
 report.kartenauszug_tg.header.department.1;"Amt für Umwelt";"Office de l'environnement";"Ufficio per l'ambiente"
 report.kartenauszug_tg.h2;"Kataster der belasteten Standorte (KbS): Katasterplan";"Cadastre des sites pollués (CSP): plan cadastral";"Catasto dei siti inquinati (CSIN): mappa catastale"
 report.kartenauszug_tg.legende.h3;"Legende";"Legende";"Legende"
@@ -841,6 +847,7 @@ search.field.karstgebiet;Karstgebiet;Zone-karstique;Zona-carsica
 search.field.durchlaessigkeit;Durchlässigkeit-Untergrund;Perméabilité-du-sol;Permeabilità-del-suolo
 search.field.umwelt_bemerkungen;Umwelt-Bemerkungen;Environnement-Remarques;Ambiente-Commenti
 search.field.relative_lage_grundwasser;Relative-Lage-zum-Grundwasser;Position-relative-aux-eaux-souterraines;Sito-relativa-alle-acque-sotterranee
+search.field.schutzbereich_grundwasser;Grundwasser-Schutzbereich-Schutzzone;Eaux-souterraines-Secteur-Zone-de-protection-des-eaux;Acque-sotterranee-Settore-Zona-di-protezione
 search.field.flurabstand;Flurabstand;Distance-à-la-surface-du-sol;Distanza-dalla-superficie-del-terreno
 search.field.nutzung_gw_abstrombereich;Nutzung-Grundwasser-im-Abstrombereich;Utilisation-des-eaux-souterraines-en-aval;Utilizzo-delle-acque-sotterranee-a-valle
 search.field.distanz_nutzung_gw_abstrombereich;Distanz-zur-GW-Nutzung-im-Abstrombereich;Distance-à-l'utilisation-des-eaux-souterraines-en-aval;Distanza-dall'utilizzo-delle-acque-sotterranee-a-valle

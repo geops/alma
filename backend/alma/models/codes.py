@@ -163,6 +163,12 @@ class RelativeLageGrundwasser(Code):
     }
 
 
+class SchutzbereichGrundwasser(Code):
+    __mapper_args__ = {
+        "polymorphic_identity": constants.CodeListe.SchutzbereichGrundwasser
+    }
+
+
 class RelativeLageOberflaechenGewaesser(Code):
     __mapper_args__ = {
         "polymorphic_identity": constants.CodeListe.RelativeLageOberflaechenGewaesser

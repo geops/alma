@@ -146,6 +146,7 @@ class SearchField(StrEnum):
     DURCHLAESSIGKEIT = "durchlaessigkeit"
     UMWELT_BEMERKUNGEN = "umwelt_bemerkungen"
     RELATIVE_LAGE_GRUNDWASSER = "relative_lage_grundwasser"
+    SCHUTZBEREICH_GRUNDWASSER = "schutzbereich_grundwasser"
     FLURABSTAND = "flurabstand"
     NUTZUNG_GW_ABSTROMBEREICH = "nutzung_gw_abstrombereich"
     DISTANZ_NUTZUNG_GW_ABSTROMBEREICH = "distanz_nutzung_gw_abstrombereich"
@@ -331,6 +332,7 @@ CODELISTE_LOOKUP = {
     SearchField.KARSTGEBIET: [CodeListe.JaNeinUnbekannt],
     SearchField.DURCHLAESSIGKEIT: [CodeListe.Durchlaessigkeit],
     SearchField.RELATIVE_LAGE_GRUNDWASSER: [CodeListe.RelativeLageGrundwasser],
+    SearchField.SCHUTZBEREICH_GRUNDWASSER: [CodeListe.SchutzbereichGrundwasser],
     SearchField.NUTZUNG_GW_ABSTROMBEREICH: [CodeListe.NutzungGrundwasserAbstrom],
     SearchField.ART_OBERFL_GEWAESSER: [CodeListe.GewaesserArt],
     SearchField.GEWAESSERBAU: [CodeListe.GewaesserBau],
@@ -454,6 +456,7 @@ class JoinType(Enum):
     BEMERKUNG_UMWELT = auto()
     GW = auto()
     RELATIVE_LAGE_GW = auto()
+    SCHUTZBEREICH_GW = auto()
     NUTZUNG_GW_ABSTROM = auto()
     OBERFL_GEWAESSER = auto()
     ART_OBERFL_GEWAESSER = auto()
@@ -591,6 +594,9 @@ durchlaessigkeit_code_alias = aliased(codes.Durchlaessigkeit, name="durchlaessig
 relative_lage_gw_code_alias = aliased(
     codes.RelativeLageGrundwasser, name="relative_lage_gw"
 )
+schutzbereich_gw_code_alias = aliased(
+    codes.SchutzbereichGrundwasser, name="schutzbereich_gw"
+)
 nutzung_gw_abstrom_code_alias = aliased(
     codes.NutzungGrundwasserAbstrom, name="nutzung_gw_abstrom"
 )
@@ -710,6 +716,9 @@ durchlaessigkeit_translation_alias = aliased(
 )
 relative_lage_gw_translation_alias = aliased(
     Translation, name="relative_lage_gw_translation"
+)
+schutzbereich_gw_translation_alias = aliased(
+    Translation, name="schutzbereich_gw_translation"
 )
 nutzung_gw_abstrom_translation_alias = aliased(
     Translation, name="nutzung_gw_abstrom_translation"
@@ -1293,6 +1302,12 @@ FIELD_CONFIG: dict[SearchField, FieldConfig] = {
         FieldType.NUMBER,
         Grundwasser.flurabstand,
         JoinType.GW,
+        FieldCategory.GRUNDWASSER,
+    ),
+    SearchField.SCHUTZBEREICH_GRUNDWASSER: FieldConfig(
+        FieldType.CODE,
+        schutzbereich_gw_code_alias.search_key(),
+        JoinType.SCHUTZBEREICH_GW,
         FieldCategory.GRUNDWASSER,
     ),
     SearchField.NUTZUNG_GW_ABSTROMBEREICH: FieldConfig(
@@ -1941,6 +1956,7 @@ JOIN_PATH: dict[JoinType, list[JoinType]] = {
     JoinType.STOFF: [JoinType.UNFALL, JoinType.UNFALLSTOFF],
     JoinType.BEMERKUNG_UNFALL: [JoinType.UNFALL],
     JoinType.RELATIVE_LAGE_GW: [JoinType.GW],
+    JoinType.SCHUTZBEREICH_GW: [JoinType.GW],
     JoinType.NUTZUNG_GW_ABSTROM: [JoinType.GW],
     JoinType.ART_OBERFL_GEWAESSER: [JoinType.OBERFL_GEWAESSER],
     JoinType.GEWAESSERBAU: [JoinType.OBERFL_GEWAESSER],
@@ -2135,6 +2151,9 @@ JOINS: dict[JoinType, Callable[[Select[Any]], Select[Any]]] = {
     JoinType.GW: lambda q: q.outerjoin(Vflz.grundwasser),
     JoinType.RELATIVE_LAGE_GW: lambda q: q.outerjoin(
         Grundwasser.relative_lage.of_type(relative_lage_gw_code_alias)
+    ),
+    JoinType.SCHUTZBEREICH_GW: lambda q: q.outerjoin(
+        Grundwasser.schutzbereich.of_type(schutzbereich_gw_code_alias)
     ),
     JoinType.NUTZUNG_GW_ABSTROM: lambda q: q.outerjoin(
         Grundwasser.nutzung.of_type(nutzung_gw_abstrom_code_alias)
@@ -2468,6 +2487,10 @@ CODE_TRANSLATION_ALIASES: dict[
     SearchField.RELATIVE_LAGE_GRUNDWASSER: (
         relative_lage_gw_code_alias,
         relative_lage_gw_translation_alias,
+    ),
+    SearchField.SCHUTZBEREICH_GRUNDWASSER: (
+        schutzbereich_gw_code_alias,
+        schutzbereich_gw_translation_alias,
     ),
     SearchField.NUTZUNG_GW_ABSTROMBEREICH: (
         nutzung_gw_abstrom_code_alias,

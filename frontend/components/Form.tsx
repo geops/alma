@@ -75,6 +75,7 @@ function Form<T extends FieldValues>({
       ) {
         result.problems.forEach((p) => {
           methods.setError(p.field as Path<T>, {
+            message: p.message,
             type: `${p.problemCode}.${p.field}`,
           });
         });

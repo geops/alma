@@ -449,11 +449,15 @@ class Aufgabe(Task):
 class Dokument(Task):
     dokument: str | None
     url: str | None
+    file_number: int | None
 
     @classmethod
     def from_db(cls, node: wf_models.DocumentNode) -> Self:
         return cls(
-            dokument=node.document_ref, url=node.url, **cls.get_task_params(node)
+            dokument=node.document_ref,
+            url=node.url,
+            file_number=int(node.file_number) if node.file_number else None,
+            **cls.get_task_params(node),
         )
 
 
@@ -541,6 +545,18 @@ class UpdateAufgabeInput:
 
 
 @strawberry.input
+class ValidateFileNumberInput:
+    task_id: strawberry.ID
+
+
+@strawberry.type
+class ValidatedFileNumberData:
+    file_number: int | None
+    """The saved file number or, if none is saved, a proposal.
+    `None` if file numbers are not validated."""
+
+
+@strawberry.input
 class UpdateDokumentInput:
     task_id: strawberry.ID
     title: str
@@ -552,6 +568,7 @@ class UpdateDokumentInput:
     kategorie: CodeInput | None
     oeffentlich: bool
     url: str | None = None
+    file_number: int | None = None
 
 
 @strawberry.input

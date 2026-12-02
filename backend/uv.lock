@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.11.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -71,7 +71,7 @@ requires-dist = [
     { name = "anyio" },
     { name = "authlib", specifier = ">=1.6.3" },
     { name = "boto" },
-    { name = "business-workflow-manager" },
+    { name = "business-workflow-manager", specifier = ">=1.7.0" },
     { name = "click" },
     { name = "fastapi", extras = ["standard"] },
     { name = "fiona" },
@@ -247,7 +247,7 @@ wheels = [
 
 [[package]]
 name = "business-workflow-manager"
-version = "1.6.1"
+version = "1.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jmespath" },
@@ -255,9 +255,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "sqlalchemy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/91/16/eae24ac5ff5487e12fd96d96716e00bb6c1eeba768f932f8c38d926fc807/business_workflow_manager-1.6.1.tar.gz", hash = "sha256:866f1289a44ec017f1ac982f2abed1e468caabb4bc496a5372d437ec2b8508df", size = 52262, upload-time = "2026-10-28T10:19:58.599Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0b/be/5778d09ca3b11e893ef038a156229782e206b6eda2c9ae2aa8812f1bc00b/business_workflow_manager-1.7.0.tar.gz", hash = "sha256:214183ab4863ae3fa80271a0dc9554a63c7873f5e861316480ad497746de55b3", size = 52448, upload-time = "2026-11-26T11:25:21.776Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/dc/f9/d05f8b64bba89a423fff25a2b3588909ea92879d0643fd7636674661ca0d/business_workflow_manager-1.6.1-py3-none-any.whl", hash = "sha256:d1a5580213417b71a5574db1ae7acdf89b5939ef0ac1dc9dcc449f84fd43b146", size = 50399, upload-time = "2026-10-28T10:19:57.124Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/1b/e11a948edaf18e27a1adc38963d8a095ab0fbcd2e8c7799f671b89e32692/business_workflow_manager-1.7.0-py3-none-any.whl", hash = "sha256:46542e1dc6d6cf84ed1745f4076d6b6e734760b53733828d54ca7c1ad12dd480", size = 50556, upload-time = "2026-11-26T11:25:20.459Z" },
 ]
 
 [[package]]

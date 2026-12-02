@@ -8,6 +8,10 @@ OIDC_CLIENT_SECRET=demo-secret-CHANGE_ME
 # Code value of behoerde, uncomment with appropriate value!
 # ALMA_BEHOERDE=demo
 
+# Validate and propose the file number (Aktennummer) of documents.
+# If unset or false, file numbers are not validated.
+# ALMA_FILE_NUMBER_VALIDATION=true
+
 
 # directory for report templates
 ALMA_TEMPLATES_BASE_DIR="/app/src/alma/reports/templates"

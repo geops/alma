@@ -9,6 +9,7 @@ const mountOptions = {
   translations: {
     fields: {
       Task: {
+        fileNumber: "Aktennummer",
         upload: {
           error: { generic: "Upload fehlgeschlagen" },
           replace: "Ersetzen",

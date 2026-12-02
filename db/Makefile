@@ -22,7 +22,7 @@ db-info:
 	docker compose run --rm db_migrate info
 
 db-migrate:
-	docker compose run --rm db_migrate migrate -outOfOrder=true
+	docker compose run --rm db_migrate migrate
 
 db-fetch-source:
 	make data/projects
@@ -181,7 +181,7 @@ db-import-report-configurations:
 	$(POSTGRES_CMD) psql -f /include/import_report_configurations.sql postgresql://alma:alma@db:5432/alma
 
 db-import-flugplaetze:
-	$(POSTGRES_CMD) psql -f /include/import_flugplaetze.sql postgresql://alma:alma@db:5432/alma
+	$(POSTGRES_CMD) psql -1 -v ON_ERROR_STOP=ON -f /include/import_flugplaetze.sql postgresql://alma:alma@db:5432/alma
 
 db-import-noga-codes:
 	$(POSTGRES_CMD) psql -1 -v ON_ERROR_STOP=ON -f /include/import_noga_codes_25001.sql postgresql://alma:alma@db:5432/alma

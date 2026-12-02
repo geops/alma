@@ -17,6 +17,7 @@ class Grundwasser:
     relative_lage: Code | None
     flurabstand: float | None
     nutzung: Code | None
+    schutzbereich: Code | None
     distanz: int | None
     erfassung_mutation: ErfassungMutation
 
@@ -27,6 +28,7 @@ class Grundwasser:
             relative_lage=Code.from_db_or_none(grundwasser.relative_lage),
             flurabstand=grundwasser.flurabstand,
             nutzung=Code.from_db_or_none(grundwasser.nutzung),
+            schutzbereich=Code.from_db_or_none(grundwasser.schutzbereich),
             distanz=grundwasser.distanz,
             erfassung_mutation=ErfassungMutation.from_db(grundwasser),
         )
@@ -39,6 +41,7 @@ class GrundwasserInput:
     flurabstand: float | None
     nutzung: CodeInput | None
     distanz: int | None
+    schutzbereich: CodeInput | None
 
 
 @strawberry.type

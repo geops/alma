@@ -33,10 +33,11 @@ dev-server-clean:
 
 dev-server-setup: dev-server-clean
 	corepack enable pnpm && pnpm install
-	docker compose up -d scheduler
+	docker compose up -d db email
+	docker compose exec db wait_for_database.sh
 	docker compose run --rm db_migrate migrate
-	docker compose run --rm --remove-orphans keycloak import --file /opt/keycloak/data/import/initial.json
-	docker compose up -d nginx_dev
+	docker compose run --rm --no-deps --remove-orphans keycloak import --file /opt/keycloak/data/import/initial.json
+	docker compose up -d scheduler nginx_dev
 	@echo
 	@echo "dev server: http://localhost:8080/"
 	@echo "GraphiGL  : http://localhost:8080/graphql"

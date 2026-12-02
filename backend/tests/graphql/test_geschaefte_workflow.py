@@ -48,10 +48,12 @@ folgeschritte_query = """
 update_dokument_mutation = """
     mutation m($data: UpdateDokumentInput!) {
         updateDokument(data: $data) {
-            status
-            folgeschritte {
-                availableOptions { optionId title type }
-                problems { message problemCode field messageCode }
+            ... on Dokument {
+                status
+                folgeschritte {
+                    availableOptions { optionId title type }
+                    problems { message problemCode field messageCode }
+                }
             }
         }
     }

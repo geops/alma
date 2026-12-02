@@ -39,6 +39,7 @@ import alma.task_queue
 import alma.task_queue.tasks
 from alma import protocols as alma_protocols
 from alma import wfs_cache
+from alma.file_number import get_next_file_number
 from alma.models import admin as admin_models
 from alma.models import auth as auth_models
 from alma.models import bem as bem_models
@@ -953,6 +954,12 @@ def update_grundwasser(
             session, grundwasser_data.nutzung
         )
         grundwasser.distanz = grundwasser_data.distanz
+        grundwasser.schutzbereich = (
+            code_models.SchutzbereichGrundwasser.from_db_or_none(
+                session, grundwasser_data.schutzbereich
+            )
+        )
+
         return grundwasser
 
     vflz.grundwasser = update_collection(
@@ -2478,9 +2485,36 @@ class Mutation:
     @strawberry.mutation(
         permission_classes=[get_permission_class(Permission.EDIT_PROCESS)]
     )
-    def update_dokument(self, info: Info, data: UpdateDokumentInput) -> Dokument:
+    def update_dokument(
+        self, info: Info, data: UpdateDokumentInput
+    ) -> Dokument | ProblemGroup:
         session = info.context.db
         mgr = info.context.workflow_manager
+
+        file_number: int | None = None
+        if not settings.file_number_validation:
+            if data.file_number is not None:
+                raise ValueError(
+                    "File number validation is disabled, a file number must not be set."
+                )
+        else:
+            current_node = session.get_one(wf_models.DocumentNode, int(data.task_id))
+            saved_file_number = (
+                int(current_node.file_number) if current_node.file_number else None
+            )
+            file_number = data.file_number
+            if file_number is not None and file_number != saved_file_number:
+                next_file_number = get_next_file_number(session)
+                if file_number < next_file_number:
+                    return ProblemGroup(
+                        problems=[
+                            Problem(
+                                message=str(next_file_number),
+                                problem_code=ProblemCode.VALIDATION,
+                                field="fileNumber",
+                            )
+                        ]
+                    )
 
         mgr.update_document_node(
             int(data.task_id),
@@ -2488,6 +2522,7 @@ class Mutation:
             started_at=_to_datetime(data.start_datum),
             note=data.notiz,
             url=data.url,
+            file_number=str(file_number) if file_number is not None else None,
             document_ref=data.dokument if data.dokument else "",
             is_public=data.oeffentlich,
         )

@@ -26,6 +26,7 @@ from ..combined_id import (
     generate_new_combined_id,
     generate_new_teilstandort_combined_id,
 )
+from ..file_number import get_next_file_number
 from ..models import admin as admin_models
 from ..models import auth as auth_models
 from ..models import cache as cache_models
@@ -92,6 +93,8 @@ from .types.workflow import (
     Task,
     TaskOption,
     TaskType,
+    ValidatedFileNumberData,
+    ValidateFileNumberInput,
     ValidatePoolFolgeschrittInput,
 )
 from .utils.geschaefte import get_paginated_task_result
@@ -170,7 +173,7 @@ class Query:
         vflz_id: strawberry.ID | None = None,
     ) -> PaginatedPoolResult:
         session = info.context.db
-        validate_per_page(per_page)
+        per_page = validate_per_page(per_page)
         query = select(vflz_models.Pool)
         if vflz_id:
             query = (
@@ -185,7 +188,6 @@ class Query:
             query = query.filter(
                 vflz_models.Pool.bezeichnung.icontains(filter_bezeichnung)
             )
-
         num_pools_query = select(func.count()).select_from(query.subquery())
         num_pools = session.execute(num_pools_query).scalar_one()
         num_pages = math.ceil(num_pools / per_page)
@@ -214,7 +216,7 @@ class Query:
         per_page: int = 20,
     ) -> PaginatedCodeListResult:
         session = info.context.db
-        validate_per_page(per_page)
+        per_page = validate_per_page(per_page)
         query = select(code_models.CodeListe).join(
             translation_models.Translation,
             and_(
@@ -318,7 +320,7 @@ class Query:
         page: int = 1,
         per_page: int = 20,
     ) -> SearchResult:
-        validate_per_page(per_page)
+        per_page = validate_per_page(per_page)
         sort_by = sort_by or []
         filters = filters or []
         fields = fields or []
@@ -457,7 +459,7 @@ class Query:
         is_sachbearbeiter: bool = False,
     ) -> PaginatedSubjektResult:
         session = info.context.db
-        validate_per_page(per_page)
+        per_page = validate_per_page(per_page)
         query = select(subj_models.Subjekt).order_by(
             subj_models.Subjekt.search_key(), subj_models.Subjekt.subj_id
         )
@@ -656,6 +658,26 @@ class Query:
             )
         return ValidatedCreateVflzData(**res_data)
 
+    @strawberry.field(
+        permission_classes=[get_permission_class(Permission.EDIT_PROCESS)]
+    )
+    def validate_file_number(
+        self, info: Info, data: ValidateFileNumberInput
+    ) -> ValidatedFileNumberData:
+        """Returns the saved file number of a document, or a proposal if none is saved.
+
+        The file number is `None` if file numbers are not validated.
+        A new file number is only checked when it is saved, see `update_dokument`."""
+        if not settings.file_number_validation:
+            return ValidatedFileNumberData(file_number=None)
+        session = info.context.db
+        node = session.get_one(wf_models.DocumentNode, int(data.task_id))
+        return ValidatedFileNumberData(
+            file_number=int(node.file_number)
+            if node.file_number
+            else get_next_file_number(session)
+        )
+
     @strawberry.field
     def validate_create_teilstandort(
         self, info: Info, data: ValidateCreateTeilstandortInput
@@ -839,7 +861,7 @@ class Query:
         reverse: bool = False,
     ) -> PaginatedTaskResult:
         session = info.context.db
-        validate_per_page(per_page)
+        per_page = validate_per_page(per_page)
 
         return get_paginated_task_result(
             session,

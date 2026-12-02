@@ -32,7 +32,9 @@ function getErrorTitle(error: FieldError) {
 function getValidatedDataErrorTitle(error: ValidatedDataFieldError) {
   switch (error.type) {
     case "validatedData":
-      return "Field.validatedDataTitle";
+      return error.name === "fileNumber"
+        ? "Field.fileNumber.validatedDataTitle"
+        : "Field.validatedDataTitle";
     case "validatedDataEmpty":
       return "Field.validatedDataEmptyTitle";
     case "validatedDataSuccess":
@@ -79,6 +81,12 @@ function ValidationErrorContent({
     );
   }
 
+  if (error.type === "VALIDATION.fileNumber") {
+    return t("Field.errorContent.VALIDATION.fileNumber", {
+      number: error.message ?? "",
+    });
+  }
+
   return t(`Field.errorContent.${error.type}`);
 }
 
@@ -108,23 +116,27 @@ function ValidatedDataErrorContent({
       // ignore JSON parse errors
     }
     const pluralRule = pluralRules.select(data.length);
+    const isFileNumber = error.name === "fileNumber";
+    let descriptionKey = `Field.validatedDataSuccessDescription.${pluralRule}`;
+    if (error.type === "validatedData") {
+      descriptionKey = `Field.validatedDataDescription.${pluralRule}`;
+    } else if (isFileNumber) {
+      descriptionKey = "Field.fileNumber.validatedDataSuccessDescription";
+    }
     return (
       <>
-        <p>
-          {t(
-            error.type === "validatedData"
-              ? `Field.validatedDataDescription.${pluralRule}`
-              : `Field.validatedDataSuccessDescription.${pluralRule}`,
-          )}
-        </p>
+        <p>{t(descriptionKey)}</p>
         <ul
           className={`mt-1 ${data.length > 1 ? "ml-4 list-disc space-y-1" : ""}`}
         >
           {data.map((item) => {
             let key;
-            let values: [string, string][] = [];
+            let values: [string, number | string][] = [];
             if (typeof item === "string") {
               key = item;
+              values = [[error.name, item]];
+            } else if (typeof item === "number") {
+              key = String(item);
               values = [[error.name, item]];
             } else if (has(item, "ort") && has(item, "postleitzahl")) {
               // needed for Ort and Postleitzahl validation
@@ -268,7 +280,7 @@ function HideableField({
       }
     } else if (data) {
       const isValid = data.some((item) => {
-        if (typeof item === "string") {
+        if (typeof item === "string" || typeof item === "number") {
           return item === value;
         } else if (has(item, "displayValue")) {
           return item.displayValue === value;

@@ -28,6 +28,25 @@ Open <http://localhost:8080> in your browser.
 
 ## Troubleshooting
 
+**Keycloak import: Database not up-to-date**
+
+The offline realm import must finish before the Keycloak server starts.
+Starting `scheduler` first also starts Keycloak through its dependencies, which
+can race with the import while Keycloak initializes its database schema.
+`dev-server-setup` starts and waits for PostgreSQL, runs the database migrations
+and realm import, and only then starts `scheduler` and `nginx_dev`.
+
+If a previous attempt left Keycloak running, stop it before retrying the import.
+From the repository root:
+
+```bash
+docker compose stop scheduler keycloak
+docker compose run --rm --no-deps keycloak import --file /opt/keycloak/data/import/initial.json
+```
+
+Then continue the remaining development setup. The warning about an unset
+`VERSION` variable is unrelated to this failure.
+
 **Cannot log in**
 
 The backend needs a valid `backend/env_file`. If it does not exist yet, create

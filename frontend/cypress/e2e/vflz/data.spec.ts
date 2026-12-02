@@ -127,6 +127,47 @@ describe("Vflz data page", () => {
       cy.triggerGarbageCollection();
     });
 
+    it("edits groundwater protection independently and preserves it when hidden", () => {
+      cy.resetFixture("ablagerungsstandort");
+      const setting = "ui.fields.Grundwasser.schutzbereich.hidden";
+      const selector = "button[name='grundwasser.0.schutzbereich']";
+
+      cy.stubSettings([]);
+      cy.visit("/vflz/1/data");
+      cy.wait("@VflzData");
+      formFindNotExist(selector);
+
+      cy.stubSettings([{ key: setting, value: false }]);
+      cy.reload();
+      cy.wait("@VflzData");
+      listboxSelect(selector, "Schutzzone S1");
+      formFind("button[type=submit]").click();
+      cy.wait("@updateVflzData").then((result) => {
+        expectUpdateVflzSuccess(result);
+        expect(result.request.body).to.nested.include({
+          "variables.data.grundwasser.0.schutzbereich": "code:700:S1",
+        });
+      });
+
+      cy.reload();
+      cy.wait("@VflzData");
+      formFindContains(selector, "Schutzzone S1");
+
+      cy.stubSettings([{ key: setting, value: true }]);
+      cy.reload();
+      cy.wait("@VflzData");
+      formFindNotExist(selector);
+      formFind("input[name=bezeichnung]").clear();
+      formFind("input[name=bezeichnung]").type("Hidden protection");
+      formFind("button[type=submit]").click();
+      cy.wait("@updateVflzData").then((result) => {
+        expectUpdateVflzSuccess(result);
+        expect(result.request.body).to.nested.include({
+          "variables.data.grundwasser.0.schutzbereich": "code:700:S1",
+        });
+      });
+    });
+
     it("limits Kompartimente additions using the admin setting", () => {
       cy.resetFixture("ablagerungsstandort");
       cy.stubSettings([{ key: "ui.ablagerungen.maxKompartimente", value: 1 }]);

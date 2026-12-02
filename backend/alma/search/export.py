@@ -322,8 +322,8 @@ def export_search_to_file(session: Session, export: Export) -> str:
                 session.commit()
         case ExcelExport():
             export.output_directory.mkdir(parents=True)
-            workbook = Workbook()
-            worksheet = workbook.active
+            workbook = Workbook(write_only=True)
+            worksheet = workbook.create_sheet()
             assert worksheet
             worksheet.append(export.column_names)
             for page in export.paged_results:

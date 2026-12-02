@@ -13,7 +13,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 COPY frontend ./
 RUN CI=true pnpm build
 
-FROM nginxinc/nginx-unprivileged:1.27 as common
+FROM nginx/nginx-unprivileged:1.31.10 as common
 
 COPY --from=frontend /frontend/out /var/www/alma-frontend
 COPY --from=frontend /frontend/next-routes.conf /srv/alma/

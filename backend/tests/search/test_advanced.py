@@ -1079,13 +1079,18 @@ def test_search_for_grundwasser(session: Session, test_user):
 
     rl1 = make_code(session, codes.RelativeLageGrundwasser, "rl1")
     nu1 = make_code(session, codes.NutzungGrundwasserAbstrom, "nu1")
+    schutzbereich = make_code(session, codes.SchutzbereichGrundwasser, "S1")
     make_translation(session, lang=Language.DE, key=str(rl1), value="Lage-1")
     make_translation(session, lang=Language.DE, key=str(nu1), value="Nutzung-1")
+    make_translation(
+        session, lang=Language.DE, key=str(schutzbereich), value="Schutzzone S1"
+    )
 
     gwas1.relative_lage = rl1
     gwas1.flurabstand = 100
     gwas1.nutzung = None
     gwas1.distanz = None
+    gwas1.schutzbereich = schutzbereich
 
     gwas2.relative_lage = None
     gwas2.flurabstand = None
@@ -1102,6 +1107,9 @@ def test_search_for_grundwasser(session: Session, test_user):
     assert advanced_search(
         session, test_user, "Distanz-zur-GW-Nutzung-im-Abstrombereich <= 20"
     ) == [vflz2.vflz_id]
+    assert advanced_search(
+        session, test_user, 'Grundwasser-Schutzbereich-Schutzzone = "Schutzzone S1"'
+    ) == [vflz1.vflz_id]
 
 
 def test_search_for_oberflaechengewaesser(session: Session, test_user):

@@ -2,7 +2,7 @@ workflow:
   key: c5cfcd93-5d44-488a-8e79-a41721b1e352
   title: 
     de: Voruntersuchung
-    fr: Enquête préliminaire
+    fr: Investigation préalable
     it: Esame preliminare
   version: 1
   time_period: 365

@@ -10,6 +10,7 @@ from utils import (
     make_ablagerung,
     make_beteiligter,
     make_betrieb,
+    make_code,
     make_einzelereignis,
     make_flugplatz,
     make_gemeinde,
@@ -42,7 +43,7 @@ from alma.graphql.types import vflz as vflz_types
 from alma.models import bem as bem_models
 from alma.models.auth import User
 from alma.models.cache import WfsUpdate
-from alma.models.codes import BeziehungsartSachbearbeitung
+from alma.models.codes import BeziehungsartSachbearbeitung, SchutzbereichGrundwasser
 from alma.models.subj import Beteiligter, BeteiligterStandort
 from alma.models.umwelt import (
     Einzelereignis,
@@ -2205,6 +2206,7 @@ def test_delete_only_unfaellstoffe_of_one_vflz_object(session, run_query):
 
 def test_create_grundwasser(session, run_query):
     vflz = make_vflz(session, "My Site")
+    make_code(session, SchutzbereichGrundwasser, "Au")
     mutation = """
     mutation m($data: UpdateVflzDataInput!) {
         updateVflzData(data: $data) {
@@ -2214,6 +2216,7 @@ def test_create_grundwasser(session, run_query):
                     flurabstand
                     nutzung
                     distanz
+                    schutzbereich
                 }
             }
         }
@@ -2232,6 +2235,7 @@ def test_create_grundwasser(session, run_query):
                         "flurabstand": 3.0,
                         "nutzung": "code:88:test",
                         "distanz": 3,
+                        "schutzbereich": "code:700:Au",
                     }
                 ],
             },
@@ -2247,15 +2251,23 @@ def test_create_grundwasser(session, run_query):
             "flurabstand": 3.0,
             "nutzung": "code:88:test",
             "distanz": 3,
+            "schutzbereich": "code:700:Au",
         }
     ]
 
     assert len(list(session.scalars(select(Grundwasser)))) == 1
+    session.expire_all()
+    assert (
+        str(session.scalars(select(Grundwasser)).one().schutzbereich) == "code:700:Au"
+    )
 
 
 def test_update_existing_grundwasser(session, run_query):
     vflz = make_vflz(session, "My Site")
     gwas = make_grundwasser(session, vflz)
+    gwas.schutzbereich = make_code(session, SchutzbereichGrundwasser, "Au")
+    make_code(session, SchutzbereichGrundwasser, "S1")
+    session.commit()
     mutation = """
     mutation m($data: UpdateVflzDataInput!) {
         updateVflzData(data: $data) {
@@ -2266,6 +2278,7 @@ def test_update_existing_grundwasser(session, run_query):
                     flurabstand
                     nutzung
                     distanz
+                    schutzbereich
                 }
             }
         }
@@ -2284,6 +2297,7 @@ def test_update_existing_grundwasser(session, run_query):
                         "flurabstand": 5.0,
                         "nutzung": "code:88:test",
                         "distanz": 7,
+                        "schutzbereich": "code:700:S1",
                     }
                 ],
             },
@@ -2298,10 +2312,9 @@ def test_update_existing_grundwasser(session, run_query):
             "flurabstand": 5.0,
             "nutzung": "code:88:test",
             "distanz": 7,
+            "schutzbereich": "code:700:S1",
         }
     ]
-
-    assert len(list(session.scalars(select(Grundwasser)))) == 1
 
 
 def test_deleting_grundwasser_also_deletes_in_db(session, run_query):

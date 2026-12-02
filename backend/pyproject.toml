@@ -37,7 +37,7 @@ dependencies = [
     "preview-generator",
     "openpyxl",
     "jsonschema",
-    "business-workflow-manager",
+    "business-workflow-manager>=1.7.0",
     "pandas",
     "pydantic[email]"
 ]

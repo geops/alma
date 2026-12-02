@@ -29,6 +29,7 @@ from alma.graphql.types.workflow import FaelligkeitStatus
 from alma.models import auth
 from alma.models.vflz import Vflz
 from alma.models.workflow import BeteiligterGeschaeft
+from alma.settings import settings
 
 pytestmark = [
     # Fixture required by all tests in this module
@@ -986,12 +987,14 @@ def test_update_dokument_with_correct_data(
     mutation = """
     mutation m($data: UpdateDokumentInput!) {
         updateDokument(data: $data) {
-            title
-            startDatum
-            notiz
-            dokument
-            kategorie
-            oeffentlich
+            ... on Dokument {
+                title
+                startDatum
+                notiz
+                dokument
+                kategorie
+                oeffentlich
+            }
         }
     }
     """
@@ -1033,8 +1036,10 @@ def test_update_dokument_can_set_url(
     mutation = """
     mutation m($data: UpdateDokumentInput!) {
         updateDokument(data: $data) {
-            dokument
-            url
+            ... on Dokument {
+                dokument
+                url
+            }
         }
     }
     """
@@ -1063,6 +1068,230 @@ def test_update_dokument_can_set_url(
     }
     session.refresh(document_node)
     assert document_node.url == "https://example.com/my-document.pdf"
+
+
+VALIDATE_FILE_NUMBER_QUERY = """
+query q($data: ValidateFileNumberInput!) {
+    validateFileNumber(data: $data) {
+        fileNumber
+    }
+}
+"""
+
+UPDATE_DOKUMENT_FILE_NUMBER_MUTATION = """
+mutation m($data: UpdateDokumentInput!) {
+    updateDokument(data: $data) {
+        ... on Dokument {
+            fileNumber
+        }
+        ... on ProblemGroup {
+            problems {
+                field
+                problemCode
+                message
+            }
+        }
+    }
+}
+"""
+
+
+@pytest.fixture
+def file_number_validation(test_settings):
+    settings.file_number_validation = True
+    yield
+    settings.file_number_validation = False
+
+
+def _update_dokument_file_number(run_query, node, file_number):
+    result = run_query(
+        query=UPDATE_DOKUMENT_FILE_NUMBER_MUTATION,
+        variable_values={
+            "data": {
+                "taskId": str(node.wf_node_id),
+                "title": "My Document",
+                "startDatum": "2025-03-19",
+                "notiz": "foo",
+                "sachbearbeitung": [],
+                "sonstigeBeteiligte": [],
+                "dokument": "document-reference",
+                "fileNumber": file_number,
+                "kategorie": None,
+                "oeffentlich": True,
+            }
+        },
+    )
+    return result.data["updateDokument"]
+
+
+@pytest.mark.parametrize("saved", [None, "5"])
+def test_update_dokument_rejects_file_number_without_validation(
+    session: Session, run_query, as_bearbeiten_geschaefte, test_settings, saved
+):
+    settings.file_number_validation = False
+    vflz = make_vflz(session, "My Site")
+    document_node = make_document_node(session, vflz, "My Document")
+    document_node.file_number = saved
+    session.commit()
+
+    with pytest.raises(QueryError, match="File number validation is disabled"):
+        _update_dokument_file_number(run_query, document_node, 12)
+
+    session.refresh(document_node)
+    assert document_node.file_number == saved
+
+
+def test_update_dokument_without_file_number_and_validation(
+    session: Session, run_query, as_bearbeiten_geschaefte, test_settings
+):
+    settings.file_number_validation = False
+    vflz = make_vflz(session, "My Site")
+    document_node = make_document_node(session, vflz, "My Document")
+
+    assert _update_dokument_file_number(run_query, document_node, None) == {
+        "fileNumber": None
+    }
+    session.refresh(document_node)
+    assert document_node.file_number is None
+
+
+def test_update_dokument_saves_file_number_higher_than_highest(
+    session: Session, run_query, as_bearbeiten_geschaefte, file_number_validation
+):
+    vflz = make_vflz(session, "My Site")
+    make_document_node(session, vflz, "Other").file_number = "41"
+    document_node = make_document_node(session, vflz, "My Document")
+    session.commit()
+
+    assert _update_dokument_file_number(run_query, document_node, 42) == {
+        "fileNumber": 42
+    }
+    session.refresh(document_node)
+    assert document_node.file_number == "42"
+
+
+@pytest.mark.parametrize("saved", [None, "5"])
+@pytest.mark.parametrize("new", [41, 40, 1, 0, -3])
+def test_update_dokument_rejects_file_number_lower_or_equal_to_highest(
+    session: Session,
+    run_query,
+    as_bearbeiten_geschaefte,
+    file_number_validation,
+    saved,
+    new,
+):
+    vflz = make_vflz(session, "My Site")
+    make_document_node(session, vflz, "Other").file_number = "41"
+    document_node = make_document_node(session, vflz, "My Document")
+    document_node.file_number = saved
+    session.commit()
+
+    assert _update_dokument_file_number(run_query, document_node, new) == {
+        "problems": [
+            {"field": "fileNumber", "problemCode": "VALIDATION", "message": "42"}
+        ]
+    }
+    session.refresh(document_node)
+    assert document_node.file_number == saved
+
+
+@pytest.mark.parametrize("saved", [None, "5"])
+@pytest.mark.parametrize("new", [42, 500])
+def test_update_dokument_saves_any_file_number_higher_than_highest(
+    session: Session,
+    run_query,
+    as_bearbeiten_geschaefte,
+    file_number_validation,
+    saved,
+    new,
+):
+    vflz = make_vflz(session, "My Site")
+    make_document_node(session, vflz, "Other").file_number = "41"
+    document_node = make_document_node(session, vflz, "My Document")
+    document_node.file_number = saved
+    session.commit()
+
+    assert _update_dokument_file_number(run_query, document_node, new) == {
+        "fileNumber": new
+    }
+    session.refresh(document_node)
+    assert document_node.file_number == str(new)
+
+
+@pytest.mark.parametrize("saved", [None, "5"])
+def test_update_dokument_allows_empty_file_number(
+    session: Session,
+    run_query,
+    as_bearbeiten_geschaefte,
+    file_number_validation,
+    saved,
+):
+    vflz = make_vflz(session, "My Site")
+    make_document_node(session, vflz, "Other").file_number = "41"
+    document_node = make_document_node(session, vflz, "My Document")
+    document_node.file_number = saved
+    session.commit()
+
+    assert _update_dokument_file_number(run_query, document_node, None) == {
+        "fileNumber": None
+    }
+    session.refresh(document_node)
+    assert document_node.file_number is None
+
+
+def test_update_dokument_keeps_unchanged_file_number(
+    session: Session, run_query, as_bearbeiten_geschaefte, file_number_validation
+):
+    vflz = make_vflz(session, "My Site")
+    make_document_node(session, vflz, "Other").file_number = "41"
+    document_node = make_document_node(session, vflz, "My Document")
+    document_node.file_number = "5"
+    session.commit()
+
+    assert _update_dokument_file_number(run_query, document_node, 5) == {
+        "fileNumber": 5
+    }
+
+
+def _validate_file_number(run_query, node):
+    result = run_query(
+        query=VALIDATE_FILE_NUMBER_QUERY,
+        variable_values={"data": {"taskId": str(node.wf_node_id)}},
+    )
+    return result.data["validateFileNumber"]
+
+
+def test_validate_file_number_without_factory(
+    session: Session, run_query, as_bearbeiten_geschaefte, test_settings
+):
+    settings.file_number_validation = False
+    vflz = make_vflz(session, "My Site")
+    node = make_document_node(session, vflz, "Doc 1")
+
+    assert _validate_file_number(run_query, node) == {"fileNumber": None}
+
+
+def test_validate_file_number_proposes_next_number_if_none_is_saved(
+    session: Session, run_query, as_bearbeiten_geschaefte, file_number_validation
+):
+    vflz = make_vflz(session, "My Site")
+    make_document_node(session, vflz, "Doc 1").file_number = "41"
+    node = make_document_node(session, vflz, "Doc 3")
+    session.commit()
+
+    assert _validate_file_number(run_query, node) == {"fileNumber": 42}
+
+
+def test_validate_file_number_returns_saved_number(
+    session: Session, run_query, as_bearbeiten_geschaefte, file_number_validation
+):
+    vflz = make_vflz(session, "My Site")
+    make_document_node(session, vflz, "Doc 1").file_number = "41"
+    node = make_document_node(session, vflz, "Doc 2")
+    node.file_number = "7"
+    session.commit()
+
+    assert _validate_file_number(run_query, node) == {"fileNumber": 7}
 
 
 def test_update_notiz_with_correct_data(
@@ -4233,8 +4462,10 @@ def test_sorting_unchanged_after_document_update(
     mutation = """
     mutation m($data: UpdateDokumentInput!) {
         updateDokument(data: $data) {
-            title
-            notiz
+            ... on Dokument {
+                title
+                notiz
+            }
         }
     }
     """

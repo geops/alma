@@ -115,6 +115,9 @@ def test_can_get_mapping_codelisten(session, run_query):
     # Field w/ single code list
     assert mapping["Vflz"]["vftyp"] == [constants.CodeListe.StandortTyp]
     assert mapping["Gemeinde"]["kanton"] == [constants.CodeListe.Kanton]
+    assert mapping["Grundwasser"]["schutzbereich"] == [
+        constants.CodeListe.SchutzbereichGrundwasser
+    ]
     assert mapping["KompartimentStoffklasse"]["stoffklasse"] == [
         constants.CodeListe.Stoffklasse
     ]

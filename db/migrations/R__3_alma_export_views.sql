@@ -441,6 +441,7 @@ drop view if exists alma_export.report_kksk_v;
 create view alma_export.report_kksk_v as
     select inta.vflz_id,
     inta.inta_id as kksk_inta_id,
+    kksk.kksk_id as kksk_id,
     lang.language,     
     case
         when (kksk.kksk_teilvol = (0)::double precision) and lang.language = 'de' then 'unbekannt'::text
@@ -472,7 +473,30 @@ create view alma_export.report_kksk_v as
         group by translations.locale) lang)
     order by inta.vflz_id;
 
-comment on view alma_export.report_kksk_v is 'Ablagerungsdaten eines Standorts aufbereitet für die Reporte';
+comment on view alma_export.report_kksk_v is 'Ablagerungsdaten Stoffklassen eines Standorts aufbereitet für die Reporte';
+
+
+drop view if exists alma_export.report_kksg_v;
+
+create view alma_export.report_kksg_v as
+    select inta.vflz_id,
+    inta.inta_id as kksg_inta_id,
+    kksk.kksk_id as kksg_kksk_id,
+    kksg.kksg_id as kksg_kksg_id,
+    lang.language,     
+    case
+        when (kksg.c_kksg_stoffgrp is null) then '-'::text
+        else alma.translate_code(alma.msgid_code(kksg.h_kksg_stoffgrp, kksg.c_kksg_stoffgrp), (lang.language)::text)
+    end as stoffgruppe
+    from (alma.kksg
+    JOIN alma.kksk ON ((kksg.kksk_id = kksk.kksk_id))
+    JOIN alma.inta inta ON ((kksk.inta_id = inta.inta_id))
+    cross join ( select translations.locale as language
+        from alma.translations
+        group by translations.locale) lang)
+    order by inta.vflz_id;
+
+comment on view alma_export.report_kksg_v is 'Ablagerungsdaten Stoffgruppen eines Standorts aufbereitet für die Reporte';
 
 
 drop view if exists alma_export.report_intb_v;
@@ -1540,11 +1564,12 @@ create view alma_export.tg_kbs_intern as
         v.bezeichnung,
         alma.translate_code(alma.msgid_code(v.h_vflz_bearbstand, v.c_vflz_bearbstand), 'de'::text) as bearbeitungsstand_kbs,
         (select msgstr from alma.translations where msgid = 'interlis_settings.url_standort') 
-        || '?Y='::text 
-        || st_x(v.zentroid)::text 
-        || '&X='::text 
-        || st_y(v.zentroid)::text 
-        as url_standort,
+            || '&Y='::text 
+	        || st_x(v.zentroid)::text 
+	        || '&X='::text 
+	        || st_y(v.zentroid)::text 
+	        || '&zoom=8'
+	    as url_standort,
         vflgeo.wkb_geometry,
         h_gem.gemeinde,
         case
@@ -1579,7 +1604,7 @@ create view alma_export.tg_kbs_intern as
                 where vflz_any_in_vfl.vfl_id = v.vfl_id)) 
             and vflz_is_published_v.is_latest_published
         ))::date as letzteanpassung,
-        ((select msgstr from alma.translations where msgid = 'interlis_settings.url_kbs_auszug') 
+        ((select msgstr from alma.translations where msgid = 'interlis_settings.url_katasterauszug') 
         || vfilename.filename) as url_kbs_auszug,
         bem_standort.bem as bemerkung,
         'zb'::text || (select msgstr from alma.translations where msgid = 'interlis_settings.amt_id') as zustaendigkeitkataster_id,

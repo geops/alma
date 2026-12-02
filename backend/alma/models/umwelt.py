@@ -14,6 +14,7 @@ class Grundwasser(Base, SupportsSnapshots, ErfassungMutationMixin):
     __table_args__ = (
         CodeForeignKeyConstraint(["h_gwas_relzugw", "c_gwas_relzugw"]),
         CodeForeignKeyConstraint(["h_gwas_nutzung", "c_gwas_nutzung"]),
+        CodeForeignKeyConstraint(["h_gwas_schutzbereich", "c_gwas_schutzbereich"]),
         {"schema": "alma"},
     )
     # Primary keys
@@ -29,6 +30,9 @@ class Grundwasser(Base, SupportsSnapshots, ErfassungMutationMixin):
     h_gwas_nutzung: Mapped[int | None] = mapped_column(init=False)
     c_gwas_nutzung: Mapped[str | None] = mapped_column(init=False)
 
+    h_gwas_schutzbereich: Mapped[int | None] = mapped_column(init=False)
+    c_gwas_schutzbereich: Mapped[str | None] = mapped_column(init=False)
+
     # Relationships
     relative_lage: Mapped[codes.RelativeLageGrundwasser | None] = relationship(
         codes.RelativeLageGrundwasser,
@@ -39,6 +43,12 @@ class Grundwasser(Base, SupportsSnapshots, ErfassungMutationMixin):
     nutzung: Mapped[codes.NutzungGrundwasserAbstrom | None] = relationship(
         codes.NutzungGrundwasserAbstrom,
         foreign_keys=[h_gwas_nutzung, c_gwas_nutzung],
+        lazy="joined",
+        default=None,
+    )
+    schutzbereich: Mapped[codes.SchutzbereichGrundwasser | None] = relationship(
+        codes.SchutzbereichGrundwasser,
+        foreign_keys=[h_gwas_schutzbereich, c_gwas_schutzbereich],
         lazy="joined",
         default=None,
     )

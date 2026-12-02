@@ -24,7 +24,6 @@ project plus its dev dependencies with uv:
 
     $ UV_PROJECT_ENVIRONMENT=venv VIRTUAL_ENV=venv uv sync --python=3.11
 
-
 Install the GDAL package. The version of this package depends on the version of
 the gdal library installed on your computer:
 
@@ -57,7 +56,6 @@ Run the tests themselves inside a docker container (used in CI):
     $ UV_PROJECT_ENVIRONMENT=venv VIRTUAL_ENV=venv uv run make graphql-schema
 
 This is also done automatically by `pre-commit`.
-
 
 ## Additional documentation
 

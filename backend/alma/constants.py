@@ -35,6 +35,7 @@ class CodeListe(IntEnum):
     Stoff = 117
     NutzungGrundwasserAbstrom = 88
     RelativeLageGrundwasser = 71
+    SchutzbereichGrundwasser = 700
     RelativeLageOberflaechenGewaesser = 70
     GewaesserArt = 66
     GewaesserBau = 67
@@ -106,6 +107,7 @@ READ_ONLY_CODE_LISTS: list[CodeListe] = [
     CodeListe.KontaktTyp,
     CodeListe.Flaechennutzung,
     CodeListe.FlugplatzBezeichnung,
+    CodeListe.SchutzbereichGrundwasser,
 ]
 
 

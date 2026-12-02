@@ -1,4 +1,4 @@
-FROM python:3.11-slim-bookworm AS base
+FROM python:3.11-slim-trixie AS base
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /uvx /bin/
 
@@ -27,7 +27,7 @@ ONBUILD RUN set -eux; \
         libpangoft2-1.0-0 \
         libharfbuzz-subset0 \
         graphviz \
-        openjdk-17-jdk \
+        openjdk-21-jdk \
         supervisor \
         poppler-utils \
         libfile-mimeinfo-perl \
@@ -37,7 +37,7 @@ ONBUILD RUN set -eux; \
         zlib1g-dev \
         libjpeg-dev \
         imagemagick \
-        libmagic1 \
+        libmagic1t64 \
         webp \
         libreoffice \
         git \

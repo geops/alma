@@ -4,12 +4,14 @@ import { useFormContext } from "react-hook-form";
 
 import Button from "@/components/Button";
 import Field from "@/components/Field";
+import Form from "@/components/Form";
 import Link from "@/components/Link";
 import { useI18n } from "@/lib/i18n";
 import useDocumentFile, { getDocumentHeaders } from "@/lib/useDocumentFile";
 import useSetting from "@/lib/useSetting";
 
 import ClickableUrlField from "../ClickableUrlField";
+import FileNumberField from "../FileNumberField";
 
 import TaskForm from "./TaskForm";
 
@@ -24,9 +26,13 @@ const updateDokumentMutation = gql`
         __typename
         ...TaskEvents
       }
+      ... on ProblemGroup {
+        ...FormProblems
+      }
     }
   }
   ${TaskForm.eventsFragment}
+  ${Form.fragment}
 `;
 
 function FileIcon({ className }: { className?: string }) {
@@ -324,6 +330,10 @@ export default function TaskDokument({ task, ...props }: TaskProps) {
         />
         {uploadDokumentHidden ? null : <FileUploadField name="dokument" />}
         <ClickableUrlField name="url" />
+        <FileNumberField
+          fileNumber={"fileNumber" in task ? task.fileNumber : null}
+          taskId={task.taskId}
+        />
       </TaskForm>
       <DocumentPreview dokument={dokument} fileName={fileName} />
     </div>

@@ -1,5 +1,5 @@
 digraph {
-  graph [label=< <B>Enquête préliminaire</B><BR/><BR/> > labelloc=t]
+  graph [label=< <B>Investigation préalable</B><BR/><BR/> > labelloc=t]
   node [shape=record]
 
   __START__ [label=< <B>START</B> >]

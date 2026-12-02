@@ -1,4 +1,12 @@
 c_cli_id;code;sort_key;bemerkungen;c_status;c_is_null_code;de;fr;it
+700;Au;1;;t;f;Gewässerschutzbereich Au;Secteur Au;Settore Au
+700;ueB;2;;t;f;Übriger Bereich üB;Secteur üB;Settore üB
+700;Zu;3;;t;f;Zuströmbereich Zu;Aire d'alimentation Zu;Settore di alimentazione Zu
+700;S1;4;;t;f;Schutzzone S1;Zone S1;Zona S1
+700;S2;5;;t;f;Schutzzone S2;Zone S2;Zona S2
+700;S3;6;;t;f;Schutzzone S3;Zone S3;Zona S3
+700;PERIM;7;;t;f;Grundwasserschutzareal;Périmètre de protection des eaux;Area di protezione delle acque sotterranee
+700;S1_S3;8;;t;f;Schutzzonen S1 bis S3;Zones de protection S1 à S3;Zone di protezione da S1 a S3
 1031;sonstige;1;;t;f;Sonstige;;
 1031;01;2;;t;f;Unbelastet;;
 1031;02;3;;t;f;Beurteilung ausstehend / Information ungenügend;;

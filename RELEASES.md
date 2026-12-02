@@ -1,3 +1,39 @@
+## Release 1.6.28
+
+- Add new field Aktennummer to documents
+- Update custom data for reports
+
+## Release 1.6.27
+
+- Update custom data for data migration
+
+## Release 1.6.26
+
+- Update custom data for reports
+
+## Release 1.6.25
+
+- update anonimize data script
+- fix: Cap per_page value instead of raising
+
+## Release 1.6.24
+
+- fix: dev-server race condition
+- Use write_only mode for Workbook
+- Do not allow executing migrations outOfOrder
+- Update from bookworm to trixie
+- Update nginx base to version 1.31.0
+
+## Release 1.6.23
+
+- Fix review app nginx conf
+- Update custom data for data import
+- Update keycloak to CVE fix java4shell
+
+##  Release 1.6.22
+
+- Update custom data for exports
+
 ## Release 1.6.19
 
 - Make title field grow with title length

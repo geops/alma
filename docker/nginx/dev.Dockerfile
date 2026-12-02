@@ -1,4 +1,4 @@
-FROM nginx:1.27
+FROM nginx:1.31.10
 
 COPY docker/nginx/dev.conf /etc/nginx/conf.d/default.conf
 COPY docker/nginx/mapserver.htpasswd /etc/nginx/mapserver.htpasswd
