@@ -320,8 +320,8 @@ def test_flugplatz_dius_lfd_underscore_factory(session, test_settings):
     flugplatz.zusatz = "1"
     session.commit()
 
-    make_vflz(session, "My Site", 1, "GE-Gene-1-D-09")
-    make_vflz(session, "My Site", 1, "GE-Gene-1-D-59")
+    make_vflz(session, "My Site", 1, "GE-Gene-D-09")
+    make_vflz(session, "My Site", 1, "GE-Gene-D-59")
 
     assert (
         generate_new_combined_id(
@@ -330,7 +330,7 @@ def test_flugplatz_dius_lfd_underscore_factory(session, test_settings):
             vftyp=ablagerung_vftyp,
             flugplatz=flugplatz,
         )
-        == "GE-Gene-1-D-60"
+        == "GE-Gene-D-60"
     )
 
 

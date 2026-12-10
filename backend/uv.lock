@@ -71,7 +71,7 @@ requires-dist = [
     { name = "anyio" },
     { name = "authlib", specifier = ">=1.6.3" },
     { name = "boto" },
-    { name = "business-workflow-manager", specifier = ">=1.7.0" },
+    { name = "business-workflow-manager", specifier = ">=1.8.0" },
     { name = "click" },
     { name = "fastapi", extras = ["standard"] },
     { name = "fiona" },
@@ -247,7 +247,7 @@ wheels = [
 
 [[package]]
 name = "business-workflow-manager"
-version = "1.7.0"
+version = "1.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "jmespath" },
@@ -255,9 +255,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "sqlalchemy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/0b/be/5778d09ca3b11e893ef038a156229782e206b6eda2c9ae2aa8812f1bc00b/business_workflow_manager-1.7.0.tar.gz", hash = "sha256:214183ab4863ae3fa80271a0dc9554a63c7873f5e861316480ad497746de55b3", size = 52448, upload-time = "2026-11-26T11:25:21.776Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d7/56/397b564d424657c39c50db92cad657a3c2800bdd729a30ef8dcdf010b073/business_workflow_manager-1.8.0.tar.gz", hash = "sha256:ee73b6154698f5db93eb34d736311e1e262d6668657682d078ff4da0040e8954", size = 52934, upload-time = "2026-12-07T13:52:56.079Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4d/1b/e11a948edaf18e27a1adc38963d8a095ab0fbcd2e8c7799f671b89e32692/business_workflow_manager-1.7.0-py3-none-any.whl", hash = "sha256:46542e1dc6d6cf84ed1745f4076d6b6e734760b53733828d54ca7c1ad12dd480", size = 50556, upload-time = "2026-11-26T11:25:20.459Z" },
+    { url = "https://files.pythonhosted.org/packages/b3/d6/669be3dae72311a1ce287bc88dfc06cca828a18c834d826dd191959e86f9/business_workflow_manager-1.8.0-py3-none-any.whl", hash = "sha256:ec7d18518c6b57d0c70c2b0c0d8aac64d5d22d13cd0f4b71e1f7ae0b25f99408", size = 50886, upload-time = "2026-12-07T13:52:54.944Z" },
 ]
 
 [[package]]

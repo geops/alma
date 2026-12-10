@@ -85,6 +85,8 @@ ui.map.searches, "[{"""key""": """parcel""", """url""": """https://api3.geo.admi
 backend.differentVollzugEditable,true,ADMIN,{"""type""": """boolean"""}
 ui.fields.task.dokument.externalURL,false,ADMIN,{"""type""": """boolean"""}
 ui.fields.task.dokument.hidden,false,ADMIN,{"""type""": """boolean"""}
+ui.fields.Dokument.statusFields.hidden,true,ADMIN,{"""type""": """boolean"""}
+backend.workflow.dokument.completeOnSave,true,ADMIN,{"""type""": """boolean"""}
 ui.showTestBadge,false,ADMIN,{"""type""": """boolean"""}
 ui.display.gemeindenUndNummerierungsbereiche,"""gemeinde""",ADMIN,{"""type""": """string"""}
 frontend.pollExportInterval,1000,ADMIN,{"""type""": """integer"""}

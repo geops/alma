@@ -1563,7 +1563,7 @@ create view alma_export.tg_kbs_intern as
         v.vflz_combined_id_kt as katasternummer,
         v.bezeichnung,
         alma.translate_code(alma.msgid_code(v.h_vflz_bearbstand, v.c_vflz_bearbstand), 'de'::text) as bearbeitungsstand_kbs,
-        (select msgstr from alma.translations where msgid = 'interlis_settings.url_standort') 
+        (select msgstr from alma.translations where msgid = 'interlis_settings.url_standort' and locale = 'de') 
             || '&Y='::text 
 	        || st_x(v.zentroid)::text 
 	        || '&X='::text 

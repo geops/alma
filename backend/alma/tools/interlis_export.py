@@ -302,7 +302,11 @@ def make_zip_file(xtf_files, include_dir=None):
 
         xtf_files.update({name: xtf})
     for name, contents in sorted(xtf_files.items()):
-        name = name + "_" + time.strftime("%Y%m%d")
+        if name not in (
+            b"SO_AFU_KbS_Publikation__20230104",
+            b"SO_AFU_KbS_Publikation_restricted_20221209",
+        ):
+            name = name + "_" + time.strftime("%Y%m%d").encode()
         zf.writestr(name + ".xtf", contents)
         zf.writestr(name + ".md5.txt", hashlib.md5(contents).hexdigest())
 

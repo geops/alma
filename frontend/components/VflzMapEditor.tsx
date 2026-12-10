@@ -33,6 +33,8 @@ import client from "@/lib/client";
 import { useI18n } from "@/lib/i18n";
 import useSetting from "@/lib/useSetting";
 
+import MapSearch from "./MapSearch";
+
 import type { GeoJSONMultiPolygon, GeoJSONPoint } from "ol/format/GeoJSON";
 import type { Polygon } from "ol/geom";
 import type { ModifyEvent } from "ol/interaction/Modify";
@@ -597,6 +599,9 @@ export default function VflzMapEditor({
       {formState.disabled ? null : (
         <Editor setSelected={setSelected} vflz={vflz} />
       )}
+      <div className="absolute left-87 z-10">
+        <MapSearch />
+      </div>
     </VflzMap>
   );
 }

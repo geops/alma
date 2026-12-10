@@ -38,10 +38,10 @@ export default function AdminSystemPage() {
     <AdminLayout>
       <div className="border-gray-4 sticky top-4 mt-4 rounded-lg border bg-white p-4">
         <h2 className="text-lg font-semibold">{t("admin.system.heading")}</h2>
-        <table className="w-full table-fixed text-sm">
+        <table className="w-full table-auto text-sm">
           <thead>
             <tr>
-              <th className="w-64 p-2 text-left">Key</th>
+              <th className="w-px p-2 text-left">Key</th>
               <th className="p-2 text-left">
                 {t("fields.InstanceSetting.value")}
               </th>
@@ -65,8 +65,10 @@ export default function AdminSystemPage() {
                     }
                   }}
                 >
-                  <td className="text-gray-6 truncate p-2">{setting.key}</td>
-                  <td className="truncate p-2">
+                  <td className="text-gray-6 p-2 whitespace-nowrap">
+                    {setting.key}
+                  </td>
+                  <td className="max-w-0 truncate p-2">
                     {isBoolean ? (
                       <Form model="InstanceSetting">
                         <Checkbox

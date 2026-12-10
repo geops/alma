@@ -202,6 +202,9 @@ services:
       MAPSERVER_POSTGRES_USER: alma
       MAPSERVER_POSTGRES_PASSWORD: alma
       MAPSERVER_URL: http://localhost:8080/mapserver
+      MAPSERVER_DB_PORT: 5432
+      MAPSERVER_DB_HOST: db
+      MAPSERVER_DB_NAME: alma
     networks:
       - backend
 

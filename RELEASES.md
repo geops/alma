@@ -1,3 +1,23 @@
+## Release 1.6.32
+
+- Add map search to editor map
+- Update custom data for workflows, exports
+- Add optional field Stoffe - Konzentration
+
+## Release 1.6.31
+
+- Update custom data for exports
+- Add optional fields Ende, Fälligkeit and Status to task dokument
+
+## Release 1.6.30
+
+- Update custom data for migration
+
+## Release 1.6.29
+
+- Update custom data for exports
+- Incrase document upload limit to 100mb
+
 ## Release 1.6.28
 
 - Add new field Aktennummer to documents

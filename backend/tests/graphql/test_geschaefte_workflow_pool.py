@@ -5,6 +5,7 @@ import business_workflow_manager.models as wf
 import pytest
 from business_workflow_manager.loader import load_workflow_from_file
 from business_workflow_manager.types import NodeStatus
+from freezegun import freeze_time
 from pytest import raises as assert_raises
 from sqlalchemy import select
 from utils import QueryError, make_pool, make_vfl_pool, make_vflz
@@ -298,6 +299,7 @@ def test_create_pool_notiz_creates_notiz_at_each_site_in_pool(
     ]
 
 
+@freeze_time("2026-01-01 12:00:00")
 def test_create_pool_dokument_creates_dokument_at_each_site_in_pool(
     session, run_query, as_bearbeiten_geschaefte
 ):
@@ -310,6 +312,9 @@ def test_create_pool_dokument_creates_dokument_at_each_site_in_pool(
     mutation = """
         mutation m($data: CreatePoolDokumentInput!) {
             createPoolDokument(data: $data) {
+                status
+                endDatum
+                faelligkeitsDatum
                 title
                 dokument
                 kategorie
@@ -337,6 +342,9 @@ def test_create_pool_dokument_creates_dokument_at_each_site_in_pool(
 
     assert result.data["createPoolDokument"] == [
         {
+            "status": "OFFEN",
+            "endDatum": None,
+            "faelligkeitsDatum": "2026-01-01",
             "title": "Dokument Titel",
             "dokument": "dummy",
             "kategorie": "code:10022:Kategorie",
@@ -345,6 +353,9 @@ def test_create_pool_dokument_creates_dokument_at_each_site_in_pool(
             "sachbearbeitung": [{"subjekt": {"user": {"username": "alma-test"}}}],
         },
         {
+            "status": "OFFEN",
+            "endDatum": None,
+            "faelligkeitsDatum": "2026-01-01",
             "title": "Dokument Titel",
             "dokument": "dummy",
             "kategorie": "code:10022:Kategorie",

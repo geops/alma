@@ -23,6 +23,7 @@ from sqlalchemy import Integer, cast, select
 from sqlalchemy.orm import Session, configure_mappers, foreign, relationship
 
 from alma.models import codes as code_models
+from alma.models.admin import InstanceSetting, SettingCategory
 from alma.models.vflz import Vflz
 from alma.models.workflow import setup_initial_sachbearbeitung
 
@@ -346,6 +347,16 @@ wf_manager_config = WorkflowManagerConfig(
     is_applicable=is_applicable,
     entity_data_key="vflz",
 )
+
+
+def document_complete_on_save_enabled(session: Session) -> bool:
+    setting = session.scalars(
+        select(InstanceSetting).where(
+            InstanceSetting.key == "backend.workflow.dokument.completeOnSave",
+            InstanceSetting.category == SettingCategory.ADMIN,
+        )
+    ).one_or_none()
+    return setting is None or setting.value is True
 
 
 def set_current_vflz(session: Session, wf_node_id: int) -> None:

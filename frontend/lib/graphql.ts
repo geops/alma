@@ -2236,6 +2236,8 @@ export type UpdateCurrentUserPasswordInput = {
 
 export type UpdateDokumentInput = {
   dokument?: InputMaybe<Scalars["String"]["input"]>;
+  endDatum?: InputMaybe<Scalars["Date"]["input"]>;
+  faelligkeitsDatum?: InputMaybe<Scalars["Date"]["input"]>;
   fileNumber?: InputMaybe<Scalars["Int"]["input"]>;
   kategorie?: InputMaybe<Scalars["CodeInputType"]["input"]>;
   notiz?: InputMaybe<Scalars["String"]["input"]>;
@@ -2243,6 +2245,7 @@ export type UpdateDokumentInput = {
   sachbearbeitung: Array<BeteiligterGeschaeftInput>;
   sonstigeBeteiligte: Array<BeteiligterGeschaeftInput>;
   startDatum: Scalars["Date"]["input"];
+  status: TaskStatus;
   taskId: Scalars["ID"]["input"];
   title: Scalars["String"]["input"];
   url?: InputMaybe<Scalars["String"]["input"]>;
@@ -2667,6 +2670,14 @@ export type AddSearchResultsToPoolMutationVariables = Exact<{
 
 export type AddSearchResultsToPoolMutation = {
   addSearchResultsToPool: { poolId: string };
+};
+
+export type ValidateFileNumberQueryVariables = Exact<{
+  data: ValidateFileNumberInput;
+}>;
+
+export type ValidateFileNumberQuery = {
+  validateFileNumber: { fileNumber?: number | null };
 };
 
 export type FormProblemsFragment = {
@@ -4367,14 +4378,6 @@ export type UpdateDokumentMutation = {
           message: string;
         }>;
       };
-};
-
-export type ValidateFileNumberQueryVariables = Exact<{
-  data: ValidateFileNumberInput;
-}>;
-
-export type ValidateFileNumberQuery = {
-  validateFileNumber: { fileNumber?: number | null };
 };
 
 export type DeleteTaskMutationVariables = Exact<{

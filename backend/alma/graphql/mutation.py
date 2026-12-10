@@ -63,7 +63,11 @@ from alma.search import validate_query
 from alma.search.constants import DASHBOARD_SAVED_SEARCH_SETTINGS_KEY
 from alma.search.serialization import serialize_query
 from alma.settings import settings
-from alma.workflow_integration import is_applicable, set_current_vflz
+from alma.workflow_integration import (
+    document_complete_on_save_enabled,
+    is_applicable,
+    set_current_vflz,
+)
 
 from ..constants import CodeListe, Language
 from .scalars import GeoJSONPointOrMultiPolygon
@@ -282,24 +286,27 @@ def _make_cascade_problem_group(
     problems: list[Problem],
     e: CascadeConflict,
 ) -> "WorkflowProblemGroup":
-    """Map a wm CascadeConflict to alma's WorkflowProblemGroup."""
+    """Map a wm CascadeConflict to alma's WorkflowProblemGroup.
+
+    Conflicting nodes of every type (including documents) are reported.
+    """
     faelligkeit_nodes: list[Task] = []
     status_nodes: list[Task] = []
     open_events_nodes: list[Task] = []
 
     for ni in e.deadline_conflicts:
         node = session.get(wf_models.Node, ni.wf_node_id)
-        if node and isinstance(node, wf_models.TaskNode | wf_models.WorkflowNode):
+        if node:
             faelligkeit_nodes.append(Task.from_db_node(node))
 
     for ni in e.status_conflicts:
         node = session.get(wf_models.Node, ni.wf_node_id)
-        if node and isinstance(node, wf_models.TaskNode | wf_models.WorkflowNode):
+        if node:
             status_nodes.append(Task.from_db_node(node))
 
     for ni in e.pending_trigger_conflicts:
         node = session.get(wf_models.Node, ni.wf_node_id)
-        if node and isinstance(node, wf_models.TaskNode | wf_models.WorkflowNode):
+        if node:
             open_events_nodes.append(Task.from_db_node(node))
 
     return WorkflowProblemGroup(
@@ -2516,18 +2523,34 @@ class Mutation:
                         ]
                     )
 
+        node = session.get_one(wf_models.DocumentNode, int(data.task_id))
+        complete_on_save = document_complete_on_save_enabled(session)
+        if problems := data.validate(complete_on_save):
+            return ProblemGroup(problems=problems)
+
         mgr.update_document_node(
             int(data.task_id),
             title=data.title,
+            # the submitted status is ignored if complete on save is enabled
+            status=(
+                WmNodeStatus.FINISHED
+                if complete_on_save
+                else _to_wm_status(data.status)
+            ),
             started_at=_to_datetime(data.start_datum),
+            finished_at=_to_datetime(data.end_datum) if data.end_datum else None,
+            deadline=(
+                _to_datetime(data.faelligkeits_datum)
+                if data.faelligkeits_datum
+                else None
+            ),
             note=data.notiz,
             url=data.url,
+            document_ref=data.dokument or "",
             file_number=str(file_number) if file_number is not None else None,
-            document_ref=data.dokument if data.dokument else "",
             is_public=data.oeffentlich,
         )
 
-        node = session.get_one(wf_models.DocumentNode, int(data.task_id))
         update_sachbearbeitung_task(session, node, data.sachbearbeitung)
         update_sonstige_beteiligte_task(session, node, data.sonstige_beteiligte)
         update_node_kategorie(session, node, data.kategorie)

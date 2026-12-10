@@ -6,14 +6,12 @@ do $$ begin
       create extension anon cascade;
       perform anon.init();
     end if;
-  end if;
 
-  do $permission_grants$ begin
-      if not '${skipPermissionGrants}' then
-          grant pg_read_all_data to anon_dumper;
-          alter role anon_dumper set anon.transparent_dynamic_masking = true;
-          security label for anon on role anon_dumper is 'MASKED';
-      end if;
-  end $permission_grants$;
+    if not '${skipPermissionGrants}' then
+            grant pg_read_all_data to anon_dumper;
+            alter role anon_dumper set anon.transparent_dynamic_masking = true;
+            security label for anon on role anon_dumper is 'MASKED';
+    end if;
+  end if;
 
 end $$;

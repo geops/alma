@@ -3522,8 +3522,8 @@ begin
 
     get diagnostics num_rows_wf_node_note = row_count;
 
-    if source = 'tg' then
-        raise notice 'Analyzing imported workflow tables before TG workflow mapping';
+    if source = 'tg' or source = 'so' or source = 'lu' then
+        raise notice 'Analyzing imported workflow tables before workflow mapping';
         analyze alma.wf_node;
         analyze alma.wf_config;
 

@@ -5,9 +5,12 @@ from pathlib import Path
 import business_workflow_manager.models as wf_models
 import pytest
 from business_workflow_manager.types import NodeStatus
+from freezegun import freeze_time
 from pytest import raises as assert_raises
 from sqlalchemy import select
 from utils import QueryError, make_vflz
+
+from alma.models.admin import InstanceSetting, SettingCategory
 
 pytestmark = [
     # Fixture required by all tests in this module
@@ -480,6 +483,9 @@ def test_work_through_process(
                 "dokument": "",
                 "kategorie": None,
                 "oeffentlich": False,
+                "status": "OFFEN",
+                "endDatum": None,
+                "faelligkeitsDatum": None,
             }
         },
     )
@@ -538,6 +544,76 @@ def test_work_through_process(
             "problems": _problems("PROZESS_BEENDET"),
         },
     }
+
+
+def test_document_status_controls_workflow_events(
+    session,
+    run_query,
+    workflow_manager,
+    simple_workflow: wf_models.Workflow,
+    as_bearbeiten_geschaefte,
+):
+    session.add(
+        InstanceSetting(
+            key="backend.workflow.dokument.completeOnSave",
+            value=False,
+            value_schema={"type": "boolean"},
+            category=SettingCategory.ADMIN,
+        )
+    )
+    vflz = make_vflz(session, "My Site")
+    document_config = simple_workflow.tasks["task_1"].steps[0].step
+    document_config.triggers = [
+        {"type": "UntersuchungsStandSetzen", "value": "code:10023:test"}
+    ]
+    process = workflow_manager.start_workflow(
+        simple_workflow.wf_config_id, str(vflz.vflz_id)
+    )
+    task = workflow_manager.start_next_step(
+        process.wf_node_id, simple_workflow.tasks["task_1"].wf_config_id
+    )
+    document = workflow_manager.start_next_step(
+        task.wf_node_id, document_config.wf_config_id
+    )
+    node = session.get_one(wf_models.DocumentNode, document.wf_node_id)
+    data = {
+        "taskId": str(node.wf_node_id),
+        "title": "Document",
+        "startDatum": "2025-03-19",
+        "notiz": None,
+        "sachbearbeitung": [],
+        "sonstigeBeteiligte": [],
+        "dokument": None,
+        "kategorie": None,
+        "oeffentlich": False,
+        "status": "OFFEN",
+        "endDatum": None,
+        "faelligkeitsDatum": None,
+    }
+
+    result = run_query(update_dokument_mutation, {"data": data})
+    assert result.data["updateDokument"]["status"] == "OFFEN"
+    assert result.data["updateDokument"]["folgeschritte"]["availableOptions"] == []
+    assert not node.events_triggered
+    assert not node.events
+
+    data.update(status="ABGESCHLOSSEN", endDatum="2025-03-20")
+    result = run_query(update_dokument_mutation, {"data": data})
+    assert result.data["updateDokument"]["status"] == "ABGESCHLOSSEN"
+    assert result.data["updateDokument"]["folgeschritte"]["availableOptions"]
+    assert node.events_triggered
+    assert len(node.events) == 1
+    assert vflz.untersuchungs_stand is not None
+    assert vflz.untersuchungs_stand.code == "test"
+
+    run_query(update_dokument_mutation, {"data": data})
+    assert len(node.events) == 1
+
+    data.update(status="OFFEN", endDatum=None)
+    result = run_query(update_dokument_mutation, {"data": data})
+    assert result.data["updateDokument"]["status"] == "OFFEN"
+    assert node.finished_at is None
+    assert len(node.events) == 1
 
 
 CONDITIONAL_WORKFLOW = """
@@ -854,6 +930,9 @@ def test_can_close_parent_task_if_all_steps_are_closed(
                 "dokument": "",
                 "kategorie": None,
                 "oeffentlich": False,
+                "status": "OFFEN",
+                "endDatum": None,
+                "faelligkeitsDatum": None,
             }
         },
     )
@@ -905,6 +984,7 @@ def test_can_close_parent_task_if_all_steps_are_closed(
     assert result.data["updateAufgabe"]["status"] == "ABGESCHLOSSEN"
 
 
+@freeze_time("2026-01-01 12:00:00")
 def test_create_new_dokument(session, run_query, as_bearbeiten_geschaefte):
     vflz = make_vflz(session, "Standort 1")
     mutation = """
@@ -942,14 +1022,14 @@ def test_create_new_dokument(session, run_query, as_bearbeiten_geschaefte):
     result = run_query(mutation, variables)
     assert result.data["createStandortDokument"] == {
         "startDatum": "2020-01-01",
-        "endDatum": "2020-01-01",
+        "endDatum": None,
         "notiz": "Notiz",
         "title": "Dokument Titel",
-        "faelligkeitsDatum": "2020-01-01",
+        "faelligkeitsDatum": "2026-01-01",
         "vflz": {
             "vflzId": str(vflz.vflz_id),
         },
-        "status": "ABGESCHLOSSEN",
+        "status": "OFFEN",
         "dokument": "dummy",
         "sachbearbeitung": [{"subjekt": {"user": {"username": "alma-test"}}}],
         "kategorie": "code:10022:Kategorie",

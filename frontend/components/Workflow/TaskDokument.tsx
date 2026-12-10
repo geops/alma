@@ -309,6 +309,10 @@ export default function TaskDokument({ task, ...props }: TaskProps) {
     "ui.fields.task.dokument.hidden",
     false,
   );
+  const [statusFieldsHidden] = useSetting(
+    "ui.fields.Dokument.statusFields.hidden",
+    true,
+  );
 
   return (
     <div className="flex flex-wrap gap-6 lg:flex-nowrap">
@@ -316,6 +320,7 @@ export default function TaskDokument({ task, ...props }: TaskProps) {
         className="grow space-y-2"
         mutation={updateDokumentMutation}
         showKategorieFields
+        showStatusFields={!statusFieldsHidden}
         task={{
           ...task,
           dokument: "dokument" in task ? task.dokument : null,

@@ -562,6 +562,9 @@ class UpdateDokumentInput:
     title: str
     dokument: str | None
     start_datum: date
+    faelligkeits_datum: date | None
+    end_datum: date | None
+    status: TaskStatus
     notiz: str | None
     sachbearbeitung: list[BeteiligterGeschaeftInput]
     sonstige_beteiligte: list[BeteiligterGeschaeftInput]
@@ -569,6 +572,28 @@ class UpdateDokumentInput:
     oeffentlich: bool
     url: str | None = None
     file_number: int | None = None
+
+    def validate(self, complete_on_save: bool) -> list[Problem]:
+        """Validate the submitted values.
+
+        If ``complete_on_save`` is set, the submitted status is ignored and the
+        document is validated as completed.
+        """
+        status = TaskStatus.ABGESCHLOSSEN if complete_on_save else self.status
+        if (
+            self.end_datum
+            and self.start_datum > self.end_datum
+            or (self.faelligkeits_datum and status == TaskStatus.RUHEND)
+            or (self.end_datum and status == TaskStatus.OFFEN)
+        ):
+            return [
+                Problem(
+                    message="Invalid timestamp values.",
+                    problem_code=ProblemCode.VALIDATION,
+                    field="",
+                )
+            ]
+        return []
 
 
 @strawberry.input

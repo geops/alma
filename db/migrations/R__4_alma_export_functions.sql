@@ -328,7 +328,7 @@ standorte as (
         zentroid as wkb_point,
         staotyp_mapping.code_long as staotyp,
         v.c_vflz_deponietyp::text as deponietyp,
-        case when v.nachsorge = true then true::text else false::text end as nachsorge,
+        v.nachsorge::text as nachsorge,
         v.dat_rechtskraft::date as date_ersteintrag,
         (   -- legally binding date
             select vflz_is_published_v.dat_latest_published::text as dat_latest_published
@@ -339,7 +339,7 @@ standorte as (
                     ) and vflz_is_published_v.is_latest_published
         )::date as date_letzteanpassung,
         statusaltlv_mapping.code_long as statusaltlv,
-        case when v.in_betrieb = true then true::text else false::text end as in_betrieb,
+        v.in_betrieb::text as in_betrieb,
         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_katasterauszug' and locale = 'de') is not null then
           (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_katasterauszug' and locale = 'de') 
           || (regexp_replace(vfilename.filename::text, ' '::text, '%20'::text, 'g'::text))
@@ -354,7 +354,7 @@ standorte as (
                 and statusaltlv_mapping.code = bere.c_bere_res_abwbewe
     join alma.vflnr on v.vflz_id = vflnr.vflz_id and vflnr.aktiv
 
-    left  join alma.vflgeo on vflgeo.vflz_id = v.vflz_id
+    left join alma.vflgeo on vflgeo.vflz_id = v.vflz_id
     left join alma.bemgrp bemg_standort on bemg_standort.public and bemg_standort.bemgrp='standort'
     left join alma.bem bem_standort on bem_standort.bemgrp_id = bemg_standort.bemgrp_id and
                 bem_standort.key_value = v.vflz_id and bem_standort.public
@@ -388,6 +388,8 @@ geoportallinks as (
            wmsprops.url_geoportal || '&c=' || st_y(standorte.wkb_point)::text || ',' || st_x(standorte.wkb_point)::text 
         when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_standort_indikator' and locale = 'de') = 'ne_koordinates' then
            wmsprops.url_geoportal || '&E=' || st_x(standorte.wkb_point)::text || '&N=' || st_y(standorte.wkb_point)::text
+        when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_standort_indikator' and locale = 'de') = 'null' then
+           null
         else wmsprops.url_geoportal 
         end as permalink_geoportal
     from standorte, wmsprops
@@ -635,26 +637,31 @@ standorte_xml_v15 as (
           xmlelement(name "StatusAltlV", standorte.statusaltlv),
           xmlelement(name "Ersteintrag", standorte.date_ersteintrag::date),
           xmlelement(name "LetzteAnpassung", standorte.date_letzteanpassung::date),
-          xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
-             xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
-                 xmlelement(name "LocalisedText",                                                                                                                                                          
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'de'),                                                                                                                                                
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     ),                                                                                                                                                                                    
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
-                             then xmlelement(name "Language", 'rm')                                                                                                                                        
-                             else xmlelement(name "Language", 'fr') end,                                                                                                                                   
-                     xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
-                     ),                                                                                                                                                                                   
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'it'),                                                                                                                                               
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     )                                                                                                                                                                                     
-                 )                                                                                                                                                                                        
-             )                                                                                                                                                                                            
-           ),   
+          case
+                when standorte.url_kbs_datasheet is not null then
+                    xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
+                        xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
+                            xmlelement(name "LocalisedText",                                                                                                                                                          
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'de'),                                                                                                                                                
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                ),                                                                                                                                                                                    
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
+                                        then xmlelement(name "Language", 'rm')                                                                                                                                        
+                                        else xmlelement(name "Language", 'fr') end,                                                                                                                                   
+                                xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
+                                ),                                                                                                                                                                                   
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'it'),                                                                                                                                               
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                )                                                                                                                                                                                     
+                            )                                                                                                                                                                                        
+                        )                                                                                                                                                                                            
+                    )
+                else
+                    xmlelement(name "URL_KbS_Auszug", standorte.url_kbs_datasheet)
+          end,
           xmlcomment('Bemerkung not available'),
           xmlelement(name "ZustaendigkeitKataster",
             xmlattributes(
@@ -1858,7 +1865,7 @@ standorte as (
         st_y(zentroid) as y_koordinate,
         staotyp_mapping.code_long as staotyp,
         v.c_vflz_deponietyp::text as deponietyp,
-        case when v.nachsorge = true then true::text else false::text end as nachsorge,
+        v.nachsorge::text as nachsorge,
         v.dat_rechtskraft::date as date_ersteintrag,
         (   -- legally binding date
             select vflz_is_published_v.dat_latest_published::text as dat_latest_published
@@ -1885,7 +1892,7 @@ standorte as (
         )
         ) as kbs_info_gre,
         'Amt für Wasser und Abfall (AWA) Tel: 031 633 38 11' as info,
-        case when v.in_betrieb = true then true::text else false::text end as in_betrieb,
+        v.in_betrieb::text as in_betrieb,
         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_katasterauszug' and locale = 'de') is not null then
           (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_katasterauszug' and locale = 'de') 
           || (regexp_replace(vfilename.filename::text, ' '::text, '%20'::text, 'g'::text))
@@ -2091,26 +2098,31 @@ standorte_xml_v15 as (
           xmlelement(name "StatusAltlV", standorte.statusaltlv),
           xmlelement(name "Ersteintrag", standorte.date_ersteintrag::date),
           xmlelement(name "LetzteAnpassung", standorte.date_letzteanpassung::date),
-          xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
-             xmlelement(name "KbS_V1_5_BE_V1.Belastete_Standorte.MultilingualUri",                                                                                                                               
-                 xmlelement(name "LocalisedText",                                                                                                                                                          
-                     xmlelement(name "KbS_V1_5_BE_V1.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'de'),                                                                                                                                                
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     ),                                                                                                                                                                                    
-                     xmlelement(name "KbS_V1_5_BE_V1.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
-                             then xmlelement(name "Language", 'rm')                                                                                                                                        
-                             else xmlelement(name "Language", 'fr') end,                                                                                                                                   
-                     xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
-                     ),                                                                                                                                                                                   
-                     xmlelement(name "KbS_V1_5_BE_V1.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'it'),                                                                                                                                               
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     )                                                                                                                                                                                     
-                 )                                                                                                                                                                                        
-             )                                                                                                                                                                                            
-           ),   
+          case
+                when standorte.url_kbs_datasheet is not null then
+                    xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
+                        xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
+                            xmlelement(name "LocalisedText",                                                                                                                                                          
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'de'),                                                                                                                                                
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                ),                                                                                                                                                                                    
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
+                                        then xmlelement(name "Language", 'rm')                                                                                                                                        
+                                        else xmlelement(name "Language", 'fr') end,                                                                                                                                   
+                                xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
+                                ),                                                                                                                                                                                   
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'it'),                                                                                                                                               
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                )                                                                                                                                                                                     
+                            )                                                                                                                                                                                        
+                        )                                                                                                                                                                                            
+                    )
+                else
+                    xmlelement(name "URL_KbS_Auszug", standorte.url_kbs_datasheet)
+          end,  
           xmlcomment('Bemerkung not available'),
           xmlelement(name "ZustaendigkeitKataster",
             xmlattributes(
@@ -2294,7 +2306,7 @@ standorte as (
         zentroid as wkb_point,
         staotyp_mapping.code_long as staotyp,
         v.c_vflz_deponietyp::text as deponietyp,
-        case when v.nachsorge = true then true::text else false::text end as nachsorge,
+        v.nachsorge::text as nachsorge,
         v.dat_rechtskraft::date as date_ersteintrag,
         (   -- legally binding date
             select vflz_is_published_v.dat_latest_published::text as dat_latest_published
@@ -2306,7 +2318,7 @@ standorte as (
         )::date as date_letzteanpassung,
         statusaltlv_mapping.code_long as statusaltlv,
         alma.translate_code(msgid_code(h_bere_prio_untersuch, c_bere_prio_untersuch), 'fr') as prio_untersuchungsbedarf,
-        case when v.in_betrieb = true then true::text else false::text end as in_betrieb,
+        v.in_betrieb::text as in_betrieb,
         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_katasterauszug' and locale = 'de') is not null then
           (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_katasterauszug' and locale = 'de') 
           || (regexp_replace(vfilename.filename::text, ' '::text, '%20'::text, 'g'::text))
@@ -2613,26 +2625,31 @@ DechargeRemblai_xml as (
           xmlelement(name "StatusAltlV", standorte.statusaltlv),
           xmlelement(name "Ersteintrag", standorte.date_ersteintrag::date),
           xmlelement(name "LetzteAnpassung", standorte.date_letzteanpassung::date),
-          xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
-             xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
-                 xmlelement(name "LocalisedText",                                                                                                                                                          
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'de'),                                                                                                                                                
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     ),                                                                                                                                                                                    
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
-                             then xmlelement(name "Language", 'rm')                                                                                                                                        
-                             else xmlelement(name "Language", 'fr') end,                                                                                                                                   
-                     xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
-                     ),                                                                                                                                                                                   
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'it'),                                                                                                                                               
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     )                                                                                                                                                                                     
-                 )                                                                                                                                                                                        
-             )                                                                                                                                                                                            
-           ),   
+          case
+                when standorte.url_kbs_datasheet is not null then
+                    xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
+                        xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
+                            xmlelement(name "LocalisedText",                                                                                                                                                          
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'de'),                                                                                                                                                
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                ),                                                                                                                                                                                    
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
+                                        then xmlelement(name "Language", 'rm')                                                                                                                                        
+                                        else xmlelement(name "Language", 'fr') end,                                                                                                                                   
+                                xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
+                                ),                                                                                                                                                                                   
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'it'),                                                                                                                                               
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                )                                                                                                                                                                                     
+                            )                                                                                                                                                                                        
+                        )                                                                                                                                                                                            
+                    )
+                else
+                    xmlelement(name "URL_KbS_Auszug", standorte.url_kbs_datasheet)
+          end,  
           xmlcomment('Bemerkung not available'),
           xmlelement(name "designation", standorte.bezeichnung),
           xmlelement(name "volume", inta.volumen),
@@ -2735,26 +2752,31 @@ AireExploitation_xml as (
           xmlelement(name "StatusAltlV", standorte.statusaltlv),
           xmlelement(name "Ersteintrag", standorte.date_ersteintrag::date),
           xmlelement(name "LetzteAnpassung", standorte.date_letzteanpassung::date),
-          xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
-             xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
-                 xmlelement(name "LocalisedText",                                                                                                                                                          
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'de'),                                                                                                                                                
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     ),                                                                                                                                                                                    
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
-                             then xmlelement(name "Language", 'rm')                                                                                                                                        
-                             else xmlelement(name "Language", 'fr') end,                                                                                                                                   
-                     xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
-                     ),                                                                                                                                                                                   
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'it'),                                                                                                                                               
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     )                                                                                                                                                                                     
-                 )                                                                                                                                                                                        
-             )                                                                                                                                                                                            
-           ),   
+          case
+                when standorte.url_kbs_datasheet is not null then
+                    xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
+                        xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
+                            xmlelement(name "LocalisedText",                                                                                                                                                          
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'de'),                                                                                                                                                
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                ),                                                                                                                                                                                    
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
+                                        then xmlelement(name "Language", 'rm')                                                                                                                                        
+                                        else xmlelement(name "Language", 'fr') end,                                                                                                                                   
+                                xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
+                                ),                                                                                                                                                                                   
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'it'),                                                                                                                                               
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                )                                                                                                                                                                                     
+                            )                                                                                                                                                                                        
+                        )                                                                                                                                                                                            
+                    )
+                else
+                    xmlelement(name "URL_KbS_Auszug", standorte.url_kbs_datasheet)
+          end,   
           xmlcomment('Bemerkung not available'),
           xmlelement(name "designation", intb_betriebe.name),
           xmlelement(name "anneeInvestigation", standorte.prio_untersuchungsbedarf),
@@ -2854,26 +2876,31 @@ Accident_xml as (
           xmlelement(name "StatusAltlV", standorte.statusaltlv),
           xmlelement(name "Ersteintrag", standorte.date_ersteintrag::date),
           xmlelement(name "LetzteAnpassung", standorte.date_letzteanpassung::date),
-          xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
-             xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
-                 xmlelement(name "LocalisedText",                                                                                                                                                          
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'de'),                                                                                                                                                
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     ),                                                                                                                                                                                    
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
-                             then xmlelement(name "Language", 'rm')                                                                                                                                        
-                             else xmlelement(name "Language", 'fr') end,                                                                                                                                   
-                     xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
-                     ),                                                                                                                                                                                   
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'it'),                                                                                                                                               
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     )                                                                                                                                                                                     
-                 )                                                                                                                                                                                        
-             )                                                                                                                                                                                            
-           ),   
+          case
+                when standorte.url_kbs_datasheet is not null then
+                    xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
+                        xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
+                            xmlelement(name "LocalisedText",                                                                                                                                                          
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'de'),                                                                                                                                                
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                ),                                                                                                                                                                                    
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
+                                        then xmlelement(name "Language", 'rm')                                                                                                                                        
+                                        else xmlelement(name "Language", 'fr') end,                                                                                                                                   
+                                xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
+                                ),                                                                                                                                                                                   
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'it'),                                                                                                                                               
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                )                                                                                                                                                                                     
+                            )                                                                                                                                                                                        
+                        )                                                                                                                                                                                            
+                    )
+                else
+                    xmlelement(name "URL_KbS_Auszug", standorte.url_kbs_datasheet)
+          end,   
           xmlcomment('Bemerkung not available'),
           xmlelement(name "designation", intu.name),
           xmlelement(name "date", intu.unfall_start::date),
@@ -2974,26 +3001,31 @@ InstallationTir_xml as (
           xmlelement(name "StatusAltlV", standorte.statusaltlv),
           xmlelement(name "Ersteintrag", standorte.date_ersteintrag::date),
           xmlelement(name "LetzteAnpassung", standorte.date_letzteanpassung::date),
-          xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
-             xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
-                 xmlelement(name "LocalisedText",                                                                                                                                                          
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'de'),                                                                                                                                                
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     ),                                                                                                                                                                                    
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
-                             then xmlelement(name "Language", 'rm')                                                                                                                                        
-                             else xmlelement(name "Language", 'fr') end,                                                                                                                                   
-                     xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
-                     ),                                                                                                                                                                                   
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'it'),                                                                                                                                               
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     )                                                                                                                                                                                     
-                 )                                                                                                                                                                                        
-             )                                                                                                                                                                                            
-           ),   
+          case
+                when standorte.url_kbs_datasheet is not null then
+                    xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
+                        xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
+                            xmlelement(name "LocalisedText",                                                                                                                                                          
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'de'),                                                                                                                                                
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                ),                                                                                                                                                                                    
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
+                                        then xmlelement(name "Language", 'rm')                                                                                                                                        
+                                        else xmlelement(name "Language", 'fr') end,                                                                                                                                   
+                                xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
+                                ),                                                                                                                                                                                   
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'it'),                                                                                                                                               
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                )                                                                                                                                                                                     
+                            )                                                                                                                                                                                        
+                        )                                                                                                                                                                                            
+                    )
+                else
+                    xmlelement(name "URL_KbS_Auszug", standorte.url_kbs_datasheet)
+          end,   
           xmlcomment('Bemerkung not available'),
           xmlelement(name "designation", intb_schiessanlagen.name),
           xmlelement(name "anneeInvestigation", standorte.prio_untersuchungsbedarf),
@@ -3220,7 +3252,7 @@ standorte as (
         zentroid as wkb_point,
         staotyp_mapping.code_long as staotyp,
         v.c_vflz_deponietyp::text as deponietyp,
-        case when v.nachsorge = true then true::text else false::text end as nachsorge,
+        v.nachsorge::text as nachsorge,
         v.dat_rechtskraft::date as date_ersteintrag,
         (   -- legally binding date
             select vflz_is_published_v.dat_latest_published::text as dat_latest_published
@@ -3231,7 +3263,7 @@ standorte as (
                     ) and vflz_is_published_v.is_latest_published
         )::date as date_letzteanpassung,
         statusaltlv_mapping.code_long as statusaltlv,
-        case when v.in_betrieb = true then true::text else false::text end as in_betrieb,
+        v.in_betrieb::text as in_betrieb,
         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_katasterauszug' and locale = 'de') is not null then
           (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_katasterauszug' and locale = 'de') 
           || (regexp_replace(vfilename.filename::text, ' '::text, '%20'::text, 'g'::text))
@@ -3301,6 +3333,8 @@ geoportallinks as (
            wmsprops.url_geoportal || '&c=' || st_y(standorte.wkb_point)::text || ',' || st_x(standorte.wkb_point)::text 
         when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_standort_indikator' and locale = 'de') = 'ne_koordinates' then
            wmsprops.url_geoportal || '&E=' || st_x(standorte.wkb_point)::text || '&N=' || st_y(standorte.wkb_point)::text
+        when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.url_standort_indikator' and locale = 'de') = 'null' then
+           null
         else wmsprops.url_geoportal 
         end as permalink_geoportal
     from standorte, wmsprops
@@ -3558,26 +3592,31 @@ standorte_xml_v15 as (
           xmlelement(name "StatusAltlV", standorte.statusaltlv),
           xmlelement(name "Ersteintrag", standorte.date_ersteintrag::date),
           xmlelement(name "LetzteAnpassung", standorte.date_letzteanpassung::date),
-          xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
-             xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
-                 xmlelement(name "LocalisedText",                                                                                                                                                          
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'de'),                                                                                                                                                
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     ),                                                                                                                                                                                    
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
-                             then xmlelement(name "Language", 'rm')                                                                                                                                        
-                             else xmlelement(name "Language", 'fr') end,                                                                                                                                   
-                     xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
-                     ),                                                                                                                                                                                   
-                     xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
-                         xmlelement(name "Language", 'it'),                                                                                                                                               
-                         xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
-                     )                                                                                                                                                                                     
-                 )                                                                                                                                                                                        
-             )                                                                                                                                                                                            
-           ),   
+          case
+                when standorte.url_kbs_datasheet is not null then
+                    xmlelement(name "URL_KbS_Auszug",                                                                                                                                                               
+                        xmlelement(name "KbS_V1_5.Belastete_Standorte.MultilingualUri",                                                                                                                               
+                            xmlelement(name "LocalisedText",                                                                                                                                                          
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'de'),                                                                                                                                                
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                ),                                                                                                                                                                                    
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    case when (select msgstr from alma.translations s where s.msgid = 'interlis_settings.amt_kuerzel' and locale = 'de')= 'gr' 
+                                        then xmlelement(name "Language", 'rm')                                                                                                                                        
+                                        else xmlelement(name "Language", 'fr') end,                                                                                                                                   
+                                xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                                  
+                                ),                                                                                                                                                                                   
+                                xmlelement(name "KbS_V1_5.Belastete_Standorte.LocalisedUri",                                                                                                                          
+                                    xmlelement(name "Language", 'it'),                                                                                                                                               
+                                    xmlelement(name "Text", standorte.url_kbs_datasheet)                                                                                                                              
+                                )                                                                                                                                                                                     
+                            )                                                                                                                                                                                        
+                        )                                                                                                                                                                                            
+                    )
+                else
+                    xmlelement(name "URL_KbS_Auszug", standorte.url_kbs_datasheet)
+          end,   
           xmlcomment('Bemerkung not available'),
           xmlelement(name "ZustaendigkeitKataster",
             xmlattributes(

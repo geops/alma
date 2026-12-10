@@ -390,8 +390,8 @@ function toInput(
   t: tFunction,
   values: TaskFormFragment,
   task: TaskFormFragment,
-  includeStatusFields = false,
   includeKategorieFields = false,
+  showStatusFields = false,
 ):
   | UpdateAufgabeInput
   | UpdateDokumentInput
@@ -418,12 +418,23 @@ function toInput(
   }
 
   const title = t(task.title) === values.title ? task.title : values.title;
-  const statusFields = includeStatusFields
+  // hidden fields are sent as well (with their loaded value)
+  const hasStatusFields =
+    task.type === TaskType.Aufgabe ||
+    task.type === TaskType.Dokument ||
+    task.type === TaskType.Prozess;
+  const startDatum = values.startDatum.split("T")[0];
+  let endDatum =
+    !values.endDatum || values.endDatum === ""
+      ? null
+      : values.endDatum.split("T")[0];
+  // a hidden end date can not be edited, so it follows a later start date
+  if (!showStatusFields && endDatum && endDatum < startDatum) {
+    endDatum = startDatum;
+  }
+  const statusFields = hasStatusFields
     ? {
-        endDatum:
-          !values.endDatum || values.endDatum === ""
-            ? null
-            : values.endDatum.split("T")[0],
+        endDatum,
         faelligkeitsDatum:
           !values.faelligkeitsDatum || values.faelligkeitsDatum === ""
             ? null
@@ -460,7 +471,7 @@ function toInput(
         subjId: b.subjekt.subjId,
       };
     }),
-    startDatum: values.startDatum.split("T")[0],
+    startDatum,
     taskId: task.taskId,
     title,
     url: "url" in values ? values.url : undefined,
@@ -579,7 +590,7 @@ function TaskForm<T extends Mutation>({
         model="Task"
         onSubmit={async (data) => {
           const result = await client.request<T>(mutation, {
-            data: toInput(t, data, task, showStatusFields, showKategorieFields),
+            data: toInput(t, data, task, showKategorieFields, showStatusFields),
             updateTasks: updateTasksRef.current,
           });
           updateTasksRef.current = false;

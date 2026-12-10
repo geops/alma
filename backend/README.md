@@ -57,6 +57,40 @@ Run the tests themselves inside a docker container (used in CI):
 
 This is also done automatically by `pre-commit`.
 
+## Document status
+
+`backend.workflow.dokument.autoComplete` is an administrator-only boolean setting
+in **Administration > System**, defaulting to `true`. Import new defaults with
+`make -C db db-import-settings` from the repository root; the import preserves
+existing setting values.
+
+- Enabled: ad-hoc documents are created completed, as before. Saving a document
+  without an explicit status also completes it.
+- Disabled: new ad-hoc documents, including pool documents, start open without an
+  end date or deadline. Saving an existing document without a status preserves its
+  status and omitted dates.
+- An explicitly submitted status takes precedence over automatic completion.
+  Explicit `null` dates clear their values; an omitted date is preserved, except
+  when reopening or deactivating a document requires clearing dependent dates.
+- Completion triggers are dispatched through Business Workflow Manager only after
+  applying the final status, and are not dispatched again on repeated saves.
+
+The integration is implemented entirely in ALMA; no library changes are required.
+`UpdateDokumentInput` adds optional `faelligkeitsDatum`, `endDatum`, and `status`
+fields, preserving compatibility with existing clients. A null status or
+inconsistent dates/status are rejected with an explicit GraphQL error.
+
+### Regression tests
+
+```bash
+cd backend
+venv/bin/python -m pytest tests/graphql/test_geschaefte.py tests/graphql/test_geschaefte_workflow.py tests/graphql/test_geschaefte_workflow_pool.py -k 'dokument or document_status or work_through_process'
+```
+
+These cover automatic/manual completion, explicit status precedence, date
+persistence/clearing, invalid inputs, workflow progression and one-time event
+dispatch, as well as site/pool creation with automation enabled and disabled.
+
 ## Additional documentation
 
 - [Documentation on creating reports](./docs/README.reports.md)

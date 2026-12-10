@@ -1811,6 +1811,9 @@ input UpdateDokumentInput {
   title: String!
   dokument: String
   startDatum: Date!
+  faelligkeitsDatum: Date
+  endDatum: Date
+  status: TaskStatus!
   notiz: String
   sachbearbeitung: [BeteiligterGeschaeftInput!]!
   sonstigeBeteiligte: [BeteiligterGeschaeftInput!]!

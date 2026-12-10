@@ -27,6 +27,7 @@ from utils import (
 from alma.constants import Language
 from alma.graphql.types.workflow import FaelligkeitStatus
 from alma.models import auth
+from alma.models.admin import InstanceSetting, SettingCategory
 from alma.models.vflz import Vflz
 from alma.models.workflow import BeteiligterGeschaeft
 from alma.settings import settings
@@ -35,6 +36,13 @@ pytestmark = [
     # Fixture required by all tests in this module
     pytest.mark.usefixtures("generate_codes"),
 ]
+
+# status fields the frontend always sends for documents
+DOKUMENT_STATUS_FIELDS = {
+    "status": "OFFEN",
+    "endDatum": None,
+    "faelligkeitsDatum": None,
+}
 
 
 def test_reading_vflz_geschaefte_fails_without_lesen_geschaefte(
@@ -1012,6 +1020,7 @@ def test_update_dokument_with_correct_data(
                 "dokument": "bla",
                 "kategorie": "code:10022:Kategorie",
                 "oeffentlich": True,
+                **DOKUMENT_STATUS_FIELDS,
             }
         },
     )
@@ -1058,6 +1067,7 @@ def test_update_dokument_can_set_url(
                 "url": "https://example.com/my-document.pdf",
                 "kategorie": None,
                 "oeffentlich": True,
+                **DOKUMENT_STATUS_FIELDS,
             }
         },
     )
@@ -1068,6 +1078,167 @@ def test_update_dokument_can_set_url(
     }
     session.refresh(document_node)
     assert document_node.url == "https://example.com/my-document.pdf"
+
+
+def _update_dokument_status_fields(run_query, node, selection, **fields):
+    return run_query(
+        f"""
+        mutation m($data: UpdateDokumentInput!) {{
+            updateDokument(data: $data) {{
+                {selection}
+            }}
+        }}
+        """,
+        {
+            "data": {
+                "taskId": str(node.wf_node_id),
+                "title": "Updated document",
+                "startDatum": "2025-03-19",
+                "notiz": None,
+                "sachbearbeitung": [],
+                "sonstigeBeteiligte": [],
+                "dokument": None,
+                "kategorie": None,
+                "oeffentlich": False,
+                "status": "OFFEN",
+                "endDatum": None,
+                "faelligkeitsDatum": "2025-03-28",
+                **fields,
+            }
+        },
+    )
+
+
+def _set_complete_on_save(session: Session, value: bool):
+    session.add(
+        InstanceSetting(
+            key="backend.workflow.dokument.completeOnSave",
+            value=value,
+            value_schema={"type": "boolean"},
+            category=SettingCategory.ADMIN,
+        )
+    )
+    session.commit()
+
+
+@pytest.mark.parametrize(
+    ("complete_on_save", "fields", "expected_status", "expected_end", "expected_due"),
+    [
+        # the submitted status is ignored if complete on save is enabled
+        (None, {}, "ABGESCHLOSSEN", None, "2025-03-28"),
+        (True, {}, "ABGESCHLOSSEN", None, "2025-03-28"),
+        (True, {"status": "RUHEND"}, "ABGESCHLOSSEN", None, "2025-03-28"),
+        (False, {}, "OFFEN", None, "2025-03-28"),
+        (
+            False,
+            {"status": "ABGESCHLOSSEN", "endDatum": "2025-03-20"},
+            "ABGESCHLOSSEN",
+            "2025-03-20",
+            "2025-03-28",
+        ),
+        (False, {"faelligkeitsDatum": None}, "OFFEN", None, None),
+        (
+            False,
+            {"status": "RUHEND", "faelligkeitsDatum": None},
+            "RUHEND",
+            None,
+            None,
+        ),
+    ],
+)
+def test_update_dokument_status_fields(
+    session: Session,
+    run_query,
+    as_bearbeiten_geschaefte,
+    complete_on_save,
+    fields,
+    expected_status,
+    expected_end,
+    expected_due,
+):
+    node = make_document_node(session, make_vflz(session, "My Site"))
+    node.deadline = datetime(2025, 3, 28)
+    session.commit()
+    if complete_on_save is not None:
+        _set_complete_on_save(session, complete_on_save)
+
+    result = _update_dokument_status_fields(
+        run_query,
+        node,
+        "... on Dokument { status endDatum faelligkeitsDatum }",
+        **fields,
+    )
+    assert result.data["updateDokument"] == {
+        "status": expected_status,
+        "endDatum": expected_end,
+        "faelligkeitsDatum": expected_due,
+    }
+    session.refresh(node)
+    assert node.status == getattr(
+        NodeStatus,
+        {"OFFEN": "STARTED", "ABGESCHLOSSEN": "FINISHED", "RUHEND": "INACTIVE"}[
+            expected_status
+        ],
+    )
+    assert node.finished_at == (
+        datetime.fromisoformat(expected_end) if expected_end else None
+    )
+    assert node.deadline == (
+        datetime.fromisoformat(expected_due) if expected_due else None
+    )
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        (
+            {"status": "ABGESCHLOSSEN", "endDatum": "2025-03-18"},
+            "Invalid timestamp values.",
+        ),
+        ({"status": "OFFEN", "endDatum": "2025-03-20"}, "Invalid timestamp values."),
+        (
+            {"status": "RUHEND", "faelligkeitsDatum": "2025-03-28"},
+            "Invalid timestamp values.",
+        ),
+    ],
+)
+def test_update_dokument_rejects_invalid_status_fields(
+    session: Session, run_query, as_bearbeiten_geschaefte, fields, message
+):
+    node = make_document_node(session, make_vflz(session, "My Site"))
+    _set_complete_on_save(session, False)
+
+    result = _update_dokument_status_fields(
+        run_query,
+        node,
+        "__typename ... on ProblemGroup { problems { message problemCode } }",
+        **{"faelligkeitsDatum": None, **fields},
+    )
+    assert result.data["updateDokument"] == {
+        "__typename": "ProblemGroup",
+        "problems": [{"message": message, "problemCode": "VALIDATION"}],
+    }
+    session.refresh(node)
+    assert node.status == NodeStatus.STARTED
+    assert node.title == "My Document"
+
+
+def test_update_dokument_validates_as_completed_if_complete_on_save(
+    session: Session, run_query, as_bearbeiten_geschaefte
+):
+    node = make_document_node(session, make_vflz(session, "My Site"))
+
+    result = _update_dokument_status_fields(
+        run_query,
+        node,
+        "__typename ... on ProblemGroup { problems { message } }",
+        status="RUHEND",  # ignored
+        endDatum="2025-03-18",
+    )
+    assert result.data["updateDokument"] == {
+        "__typename": "ProblemGroup",
+        "problems": [{"message": "Invalid timestamp values."}],
+    }
 
 
 VALIDATE_FILE_NUMBER_QUERY = """
@@ -1118,6 +1289,7 @@ def _update_dokument_file_number(run_query, node, file_number):
                 "fileNumber": file_number,
                 "kategorie": None,
                 "oeffentlich": True,
+                **DOKUMENT_STATUS_FIELDS,
             }
         },
     )
@@ -2152,6 +2324,7 @@ def test_create_new_notiz_with_url(
     }
 
 
+@freeze_time("2026-01-01 12:00:00")
 def test_create_new_dokument(session: Session, run_query, as_bearbeiten_geschaefte):
     vflz = make_vflz(session, "Standort 1")
     mutation = """
@@ -2189,14 +2362,14 @@ def test_create_new_dokument(session: Session, run_query, as_bearbeiten_geschaef
     result = run_query(mutation, variables)
     assert result.data["createStandortDokument"] == {
         "startDatum": "2020-01-01",
-        "endDatum": "2020-01-01",
+        "endDatum": None,
         "notiz": "Notiz",
         "title": "Dokument Titel",
-        "faelligkeitsDatum": "2020-01-01",
+        "faelligkeitsDatum": "2026-01-01",
         "vflz": {
             "vflzId": str(vflz.vflz_id),
         },
-        "status": "ABGESCHLOSSEN",
+        "status": "OFFEN",
         "dokument": "dummy",
         "sachbearbeitung": [{"subjekt": {"user": {"username": "alma-test"}}}],
         "kategorie": "code:10022:Kategorie",
@@ -4057,13 +4230,70 @@ def test_update_prozess_with_problems_in_faelligkeit_and_status_for_children_yie
         },
     )
 
-    assert result.data["updateProzess"]["faelligkeitsDatumProblemTasks"] == [
-        {"taskId": str(task_node.wf_node_id)}
-    ]
-    assert result.data["updateProzess"]["statusProblemTasks"] == [
-        {"taskId": str(task_node.wf_node_id)},
-        {"taskId": str(task_node3.wf_node_id)},
-    ]
+    # the order of the descendants is not defined
+    def task_ids(key: str) -> list[str]:
+        return sorted(t["taskId"] for t in result.data["updateProzess"][key])
+
+    assert task_ids("faelligkeitsDatumProblemTasks") == sorted(
+        [str(task_node.wf_node_id), str(document_node.wf_node_id)]
+    )
+    assert task_ids("statusProblemTasks") == sorted(
+        [
+            str(task_node.wf_node_id),
+            str(document_node.wf_node_id),
+            str(task_node3.wf_node_id),
+        ]
+    )
+
+
+def test_update_prozess_reports_open_document_grandchild_as_status_problem(
+    session: Session, run_query, as_bearbeiten_geschaefte
+):
+    vflz = make_vflz(session, "My Site")
+    workflow_node = make_workflow_node(session, vflz, "Prozess")
+    task_node = make_task_node(session, vflz, "Task")
+    task_node.parent = workflow_node
+    task_node.status = NodeStatus.FINISHED
+    document_node = make_document_node(session, vflz, "Dokument")
+    document_node.parent = task_node
+    document_node.status = NodeStatus.STARTED
+    session.commit()
+
+    result = run_query(
+        """
+        mutation m($data: UpdateProzessInput!) {
+            updateProzess(data: $data) {
+                __typename
+                ... on WorkflowProblemGroup {
+                    statusProblemTasks { __typename taskId title }
+                }
+            }
+        }
+        """,
+        {
+            "data": {
+                "taskId": str(workflow_node.wf_node_id),
+                "title": "Prozess",
+                "status": "ABGESCHLOSSEN",
+                "startDatum": "2025-03-19",
+                "endDatum": "2025-03-20",
+                "faelligkeitsDatum": None,
+                "notiz": None,
+                "sachbearbeitung": [],
+                "sonstigeBeteiligte": [],
+            },
+        },
+    )
+    assert result.data["updateProzess"] == {
+        "__typename": "WorkflowProblemGroup",
+        "statusProblemTasks": [
+            {
+                "__typename": "Dokument",
+                "taskId": str(document_node.wf_node_id),
+                "title": "Dokument",
+            }
+        ],
+    }
 
 
 def test_update_prozess_with_problems_in_faelligkeit_and_status_for_children_updates_children(
@@ -4482,6 +4712,7 @@ def test_sorting_unchanged_after_document_update(
                 "dokument": "test.pdf",
                 "kategorie": None,
                 "oeffentlich": True,
+                **DOKUMENT_STATUS_FIELDS,
             }
         },
     )

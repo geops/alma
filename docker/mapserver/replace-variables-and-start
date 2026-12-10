@@ -13,11 +13,26 @@ if [ -z "$MAPSERVER_URL" ]; then
   echo "MAPSERVER_URL is not set. Exiting."
   exit 1
 fi
+if [ -z "$MAPSERVER_DB_PORT" ]; then
+  echo "MAPSERVER_DB_PORT is not set. Exiting."
+  exit 1
+fi
+if [ -z "$MAPSERVER_DB_HOST" ]; then
+  echo "MAPSERVER_DB_HOST is not set. Exiting."
+  exit 1
+fi
+if [ -z "$MAPSERVER_DB_NAME" ]; then
+  echo "MAPSERVER_DB_NAME is not set. Exiting."
+  exit 1
+fi
 
 # Replace variables in mapserver configuration files
 find /etc/mapserver -type f -exec sed -i "s|\${MAPSERVER_POSTGRES_USER}|$MAPSERVER_POSTGRES_USER|g" {} +
 find /etc/mapserver -type f -exec sed -i "s|\${MAPSERVER_POSTGRES_PASSWORD}|$MAPSERVER_POSTGRES_PASSWORD|g" {} +
 find /etc/mapserver -type f -exec sed -i "s|\${MAPSERVER_URL}|$MAPSERVER_URL|g" {} +
+find /etc/mapserver -type f -exec sed -i "s|\${MAPSERVER_DB_PORT}|$MAPSERVER_DB_PORT|g" {} +
+find /etc/mapserver -type f -exec sed -i "s|\${MAPSERVER_DB_HOST}|$MAPSERVER_DB_HOST|g" {} +
+find /etc/mapserver -type f -exec sed -i "s|\${MAPSERVER_DB_NAME}|$MAPSERVER_DB_NAME|g" {} +
 
 
 

@@ -299,7 +299,9 @@ class FlugplatzDIUSLfdUnderscoreFactory(FactoryTemplate):
     ):
         assert flugplatz
         standort_typ = StandortTyp(vftyp.code)
-        stamm = f"{flugplatz.c_kt}-{flugplatz.abk}-{flugplatz.zusatz}-{cls.standort_typ_map[standort_typ]}-"
+        stamm = (
+            f"{flugplatz.c_kt}-{flugplatz.abk}-{cls.standort_typ_map[standort_typ]}-"
+        )
 
         suffixes = get_suffixes(session, stamm)
         last_laufende_nummer = get_last_laufende_nummer(

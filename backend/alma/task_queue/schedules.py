@@ -91,6 +91,55 @@ def healthchecks(timestamp: int) -> None:
         report_health_check(session)
 
 
+@app.task(lock="screenshot_healthchecks")
+def screenshot_healthchecks(timestamp: int) -> None:
+    with get_session() as session:
+        screenshot_health_check(session)
+        session.commit()
+
+
+@app.task(lock="height_api_healthchecks")
+def height_api_healthchecks(timestamp: int) -> None:
+    with get_session() as session:
+        height_api_health_check(session)
+        session.commit()
+
+
+@app.task(lock="graphql_healthchecks")
+def graphql_healthchecks(timestamp: int) -> None:
+    with get_session() as session:
+        graphql_health_check(session)
+        session.commit()
+
+
+@app.task(lock="internal_wfs_healthchecks")
+def internal_wfs_healthchecks(timestamp: int) -> None:
+    with get_session() as session:
+        internal_wfs_health_check(session)
+        session.commit()
+
+
+@app.task(lock="search_export_healthchecks")
+def search_export_healthchecks(timestamp: int) -> None:
+    with get_session() as session:
+        search_export_health_check(session)
+        session.commit()
+
+
+@app.task(lock="keycloak_healthchecks")
+def keycloak_healthchecks(timestamp: int) -> None:
+    with get_session() as session:
+        keycloak_health_check(session)
+        session.commit()
+
+
+@app.task(lock="report_healthchecks")
+def report_healthchecks(timestamp: int) -> None:
+    with get_session() as session:
+        report_health_check(session)
+        session.commit()
+
+
 @app.task(lock="sync_grun_wfs")
 def sync_grun_wfs(timestamp: int) -> None:
     with get_session() as session:
@@ -133,6 +182,12 @@ TASKS = {
     "sync_gws_bereich_wfs": sync_gws_bereich_wfs,
     "sync_gws_zone_wfs": sync_gws_zone_wfs,
     "geoportal_healthchecks": geoportal_healthchecks,
+    "internal_wfs_healthchecks": internal_wfs_healthchecks,
+    "search_export_healthchecks": search_export_healthchecks,
+    "keycloak_healthchecks": keycloak_healthchecks,
+    "report_healthchecks": report_healthchecks,
+    "height_api_healthchecks": height_api_healthchecks,
+    "graphql_healthchecks": graphql_healthchecks,
 }
 
 # Set up periodic tasks based on settings.
